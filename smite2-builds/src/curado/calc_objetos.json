@@ -52,7 +52,7 @@
    "suma": {
     "int": 40
    },
-   "texto": "5 cargas: +40 de Inteligencia (duran 10 s).",
+   "texto": "5 cargas: +40 de Inteligencia (duran 15 s desde el OB49).",
    "item": "doom-orb",
    "parche_verificado": "OB48",
    "fuente": "Lectura de la descripción del objeto en el catálogo del OB48 (https://smite2.live/items)",

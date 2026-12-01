@@ -1,0 +1,551 @@
+{
+ "_como_editar": "Resumen escrito a mano de lo que cambió en el parche. 'tipo' es dios, objeto o general; 'ref' es el slug del dios (data.json) o el id del objeto (items_catalogo.json). 'efecto' es la lectura práctica para Joust. Lo que solo afecta a otros modos va con aplica_joust: false. 'a_probar' son deducciones nuestras (no estadísticas): 'confianza' alta, media o baja; 'posiblemente_roto' marca lo que podría estar demasiado fuerte; 'build' es opcional y se puede abrir en el creador (dios, 6 objetos e inicial mejorado). Un cambio de objeto puede llevar 'alternativa' {mantener, items, texto}: qué comprar en su lugar o si conviene seguir usándolo. 'direccion' (buff, nerf, mixto, cambio, nuevo) y 'peso_meta' (puntos que suma o resta en la pestaña Posible meta; en objetos se multiplica por el % de partidas en que el dios lo compra) son deducción nuestra.",
+ "parche": "OB48",
+ "nombre": "Sleeping Giant Update",
+ "fecha": "2026-11-17",
+ "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+ "nota_stats": "Las builds y los tiers se calculan con las partidas de Joust del OB47 y las del OB48 (última descarga: 28 de noviembre, ya con los hotfixes del 19). Kumbhakarna ya tiene partidas, todas del OB48. Los textos de habilidades y objetos son del OB48.",
+ "cambios": [
+  {
+   "tipo": "dios",
+   "ref": "kumbhakarna",
+   "titulo": "Kumbhakarna, dios nuevo",
+   "cambios": [
+    "Guardián hindú. Pasiva: en vez de morir se duerme; si sobrevive, despierta con parte de su vida y maná.",
+    "1 Throw Back: embestida que se detiene en el primer enemigo; los súbditos que golpea salen volando y dañan a lo que toquen.",
+    "2 Groggy Strike: golpe al piso que enraíza.",
+    "3 Mighty Yawn: bostezo que mesmeriza; al recibir daño despiertan antes, ralentizados y con menos velocidad de ataque. Se puede usar dormido.",
+    "4 Epic Uppercut: embestida; levanta al primer dios con un gancho y al caer daña y empuja a los de alrededor.",
+    "Aspecto del Despertar Brusco: cambia el control (enraizar y mesmerizar) por más daño.",
+    "Hotfix 19/11: Throw Back pega 10 más en todos los rangos y su escalado sube de 50% a 60% de Inteligencia.",
+    "Hotfix 19/11: Epic Uppercut pega 25 más al caer; Groggy Strike ya no se reduce por resistencia a control y ahora también impide usar movilidad (Cripple) mientras dura; arreglos de tiempos en sus básicos y habilidades.",
+    "Hotfix 19/11: Yogi's Necklace ya no pierde su curación cuando se activa su pasiva."
+   ],
+   "efecto": "Ya hay 965 partidas de Joust con él, todas del OB48, y sus builds salen de ahí. Gana 44% (tier D). Las 347 que bajamos el 19 de noviembre, el día del hotfix que lo mejoró, ganaban 46%; las 618 que bajamos después ganan 43%. El buff no lo ha levantado: todavía se está aprendiendo.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 1
+  },
+  {
+   "tipo": "dios",
+   "ref": "izanami",
+   "titulo": "Izanami: nerf al Aspecto de la Hoz",
+   "cambios": [
+    "Sickle Storm: el radio del enraizamiento baja de 1.8 m a 1.4 m.",
+    "Fade Away: ya no da velocidad de movimiento; el sigilo dura 2.5 s en todos los rangos.",
+    "Dark Portal: daño inicial baja de 180–500 a 170–450 y su escalado de 40% a 30%.",
+    "Con el aspecto: 6% menos velocidad de ataque base y 5% menos daño de ataque base."
+   ],
+   "efecto": "Es el nerf más grande del parche. En sus 297 partidas de Joust del OB48 gana 51%, contra 53% con el aspecto en el OB47: bajó poco, y sigue en tier B al juntar los dos parches.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "nerf",
+   "peso_meta": -3
+  },
+  {
+   "tipo": "dios",
+   "ref": "da-ji",
+   "titulo": "Da Ji: nerf a One Thousand Cuts",
+   "cambios": [
+    "Escalado de Fuerza baja de 35% a 30%.",
+    "Mitigación baja de 20–40% a 15–35%.",
+    "Con el aspecto, ahora aplica los efectos de objetos de ataque al 70% (antes 50%)."
+   ],
+   "efecto": "Pega y aguanta un poco menos sin aspecto; con aspecto, sus objetos de ataque rinden más.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "nerf",
+   "peso_meta": -2
+  },
+  {
+   "tipo": "dios",
+   "ref": "hou-yi",
+   "titulo": "Hou Yi: buff a sus habilidades",
+   "cambios": [
+    "Ricochet: escalado de Inteligencia sube de 55% a 70%.",
+    "Divebomb: escalado de Inteligencia sube de 40% a 65%."
+   ],
+   "efecto": "Mejoran sus builds con Inteligencia.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 2
+  },
+  {
+   "tipo": "dios",
+   "ref": "nox",
+   "titulo": "Nox: varios ajustes",
+   "cambios": [
+    "Shadow Lock: daño por pulso 45–105 y 12% de Inteligencia; ya no pega al aplicarse (4 pulsos en vez de 5).",
+    "Siphon Darkness: escalado sube de 90% a 100% y se activa más rápido (0.4 s; 0 s con aspecto).",
+    "Night Terror: golpe inicial sube de 40% a 50% de Inteligencia; un pulso menos.",
+    "Shadow Lock y Shadow Step se pueden cancelar reactivándolos. Muchos arreglos y efectos visuales nuevos.",
+    "La fuente muestra enfriamientos nuevos que las notas no mencionan: Siphon Darkness 13 s (antes 10 s) y Shadow Step 15 s en su última fila (antes 10 s)."
+   ],
+   "efecto": "Más daño de golpe y menos daño en el tiempo.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": true,
+   "direccion": "mixto",
+   "peso_meta": 0
+  },
+  {
+   "tipo": "dios",
+   "ref": "sol",
+   "titulo": "Sol: rework del Aspecto de Conflagración",
+   "cambios": [
+    "Radiance dura 6 s, se puede colocar hasta a 8 m y ya no crece con el Calor.",
+    "Si Stellar Burst se expande del todo con un charco de Radiance en el mapa, lanza un proyectil al charco y vuelve a estallar ahí (dos si hay dos charcos).",
+    "Disapparate ya no deja estela."
+   ],
+   "efecto": "El aspecto se vuelve de zona: coloca charcos y hazlos estallar desde lejos.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "cambio",
+   "peso_meta": 0
+  },
+  {
+   "tipo": "dios",
+   "ref": "khepri",
+   "titulo": "Khepri: buff a Rising Dawn",
+   "cambios": [
+    "La mitigación de daño que da a los aliados aumenta con 3% de sus protecciones de objetos."
+   ],
+   "efecto": "Mientras más protecciones compre, más protege a su equipo.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 1
+  },
+  {
+   "tipo": "dios",
+   "ref": "baron-samedi",
+   "titulo": "Barón Samedi: buff a Vivid Gaze",
+   "cambios": [
+    "El debilitamiento dura 4–6 s (antes 3–5 s).",
+    "El escalado del debilitamiento con protecciones sube de 5% a 6%."
+   ],
+   "efecto": "",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 1.5
+  },
+  {
+   "tipo": "dios",
+   "ref": "cupid",
+   "titulo": "Cupido: cambio al Aspecto del Amor",
+   "cambios": [
+    "Lovestruck ya no da daño extra por carga; la curación extra por carga sube de 2% a 4%.",
+    "Heart Bomb cura la cantidad completa desde el inicio."
+   ],
+   "efecto": "El aspecto queda más de curandero.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "cambio",
+   "peso_meta": 0
+  },
+  {
+   "tipo": "dios",
+   "ref": "cerberus",
+   "titulo": "Cerbero: Aspecto de las Almas",
+   "cambios": [
+    "Ghastly Breath ahora da inmunidad a desplazamientos."
+   ],
+   "efecto": "",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 1
+  },
+  {
+   "tipo": "dios",
+   "ref": "horus",
+   "titulo": "Horus: Aspecto del Halcón",
+   "cambios": [
+    "El tajo en área de Fracture sale mucho más rápido."
+   ],
+   "efecto": "",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 1
+  },
+  {
+   "tipo": "dios",
+   "ref": "nut",
+   "titulo": "Nut: Aspecto del Cosmos",
+   "cambios": [
+    "La inmunidad a control de Warp sube de 0.75 s a 1 s."
+   ],
+   "efecto": "",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 0.5
+  },
+  {
+   "tipo": "dios",
+   "ref": "ix-chel",
+   "titulo": "Ix Chel: costos de maná",
+   "cambios": [
+    "Threads of Light cuesta más: 50–70 (antes 40–60).",
+    "Lunar Invocation: el rango 5 baja de 90 a 85."
+   ],
+   "efecto": "",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "nerf",
+   "peso_meta": -1
+  },
+  {
+   "tipo": "dios",
+   "ref": "charon",
+   "titulo": "Caronte: arreglo",
+   "cambios": [
+    "Ahora sí gana 1 de oro por cada moneda que recoge."
+   ],
+   "efecto": "",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 0.5
+  },
+  {
+   "tipo": "objeto",
+   "ref": "contagion",
+   "titulo": "Contagion: nerf",
+   "cambios": [
+    "Cargas máximas bajan de 10 a 8.",
+    "El robo de vida de 100 da 4 cargas (antes 5).",
+    "El daño baja de 1% a 0.7% de vida máxima por carga (el texto no aclara de quién)."
+   ],
+   "efecto": "Castiga menos a los carries con robo de vida.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "alternativa": {
+    "mantener": true,
+    "items": [
+     "stygian-anchor",
+     "mystical-mail"
+    ],
+    "texto": "Sigue usándolo contra carries con robo de vida (Garra Desgarradora / Riptalon, Guantelete del Devorador): sus stats no cambiaron y era tier A. Si lo que buscas es cortarles la curación, Ancla Estigia (Stygian Anchor) quita 40% de curación al pegarles, aunque en Joust rindió poco (tier D). Si el rival no roba vida, Cota Mística (Mystical Mail) te da protección física y daño de área sin depender de cargas.",
+    "fuente": "Deducción a partir del catálogo del OB48 y la lista de objetos de esta página (tiers del OB47)",
+    "pendiente_verificar": true
+   },
+   "direccion": "nerf",
+   "peso_meta": -2
+  },
+  {
+   "tipo": "objeto",
+   "ref": "kinetic-cuirass",
+   "titulo": "Kinetic Cuirass: nerf",
+   "cambios": [
+    "Necesita 4 ataques recibidos para cargarse (antes 3)."
+   ],
+   "efecto": "",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "alternativa": {
+    "mantener": true,
+    "items": [],
+    "texto": "Sigue usándolo: solo necesita un golpe más para cargarse y sus stats (25/25 de protecciones, 5 de blindaje y 300 de vida) no cambiaron. No hay otro objeto de tanque con ese reparto que rinda mejor en Joust.",
+    "fuente": "Deducción a partir del catálogo del OB48 y la lista de objetos de esta página (tiers del OB47)",
+    "pendiente_verificar": true
+   },
+   "direccion": "nerf",
+   "peso_meta": -1
+  },
+  {
+   "tipo": "objeto",
+   "ref": "qins-blade",
+   "titulo": "Qin's Blade: buff, y luego nerf en el hotfix",
+   "cambios": [
+    "Su daño por vida de objetos del rival sube 1% por cada 30 de daño de ataque y Fuerza de tus objetos.",
+    "Hotfix 19/11 (nerf): ahora necesitas 60 de Fuerza o daño de ataque (antes 30) por cada % de vida que quita. La descripción del juego no lo mostrará hasta el OB49."
+   ],
+   "efecto": "El hotfix le quitó la mitad del buff: sigue mejor que en el OB47, pero ya no tanto.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 1
+  },
+  {
+   "tipo": "objeto",
+   "ref": "soul-reaver",
+   "titulo": "Soul Reaver: buff, y luego nerf en el hotfix",
+   "cambios": [
+    "Su daño por vida de objetos del rival sube 1% por cada 80 de Inteligencia de tus objetos.",
+    "Hotfix 19/11 (nerf): el daño extra por Inteligencia baja de 1% a 0.5%. La descripción del juego no lo mostrará hasta el OB49."
+   ],
+   "efecto": "El hotfix le quitó la mitad del buff: sigue mejor que en el OB47, pero ya no tanto.",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false,
+   "direccion": "buff",
+   "peso_meta": 1
+  },
+  {
+   "tipo": "objeto",
+   "ref": "selflessness",
+   "titulo": "Selflessness: protecciones",
+   "cambios": [
+    "La fuente lo muestra con 15 de protección física y mágica (antes 10). Las notas del parche no lo mencionan."
+   ],
+   "efecto": "",
+   "aplica_joust": true,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": true,
+   "direccion": "buff",
+   "peso_meta": 1
+  },
+  {
+   "tipo": "general",
+   "ref": "",
+   "titulo": "Solo en Asalto (no aplica a Joust)",
+   "cambios": [
+    "Curación a aliados 50% menor para todos, nueva Meditación, nuevos objetos recogibles y ajustes de curación de Afrodita, Cronos, Ra y Sylvanus."
+   ],
+   "efecto": "No cambia nada en Joust.",
+   "aplica_joust": false,
+   "parche_verificado": "OB48",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
+   "pendiente_verificar": false
+  }
+ ],
+ "a_probar": [
+  {
+   "id": "qins-carries",
+   "titulo": "Qin's Blade en carries de ataque básico contra tanques",
+   "tipo": "build",
+   "confianza": "baja",
+   "posiblemente_roto": false,
+   "resumen": "El buff hace que Qin's Blade pegue más mientras más Fuerza y daño de ataque lleves. En el OB47 casi nadie lo aprovechaba (ganaba 46.5% en 361 partidas de Joust); ahora con una build de daño puro vale la pena probarlo cuando el rival tiene uno o dos tanques. Actualización: el hotfix del 19 de noviembre le quitó la mitad del buff, así que ya no esperamos que esté roto.",
+   "numeros": [
+    "Con Qin's Blade, Tyrfing, The Executioner, Dominance, Riptalon y Devourer's Gauntlet sumas 200 de Fuerza y daño de ataque de objetos (255 con Hunter's Cowl).",
+    "Antes del hotfix: el 5% de la vida de objetos del rival subía 1 punto por cada 30, o sea a unos 11.7% (13.5% con el inicial). Con el hotfix (1 punto por cada 60) queda en unos 8.3% (9.3% con el inicial).",
+    "Si «+1%» fuera relativo y no en puntos, el aumento sería pequeño. Las notas no lo aclaran: hay que probarlo en partida.",
+    "No sabemos si cuentan las cargas de Devourer's Gauntlet ni el inicial; el cálculo de arriba solo usa stats fijas y adaptativas.",
+    "Con el hotfix ya no lo marcamos como «puede estar roto»."
+   ],
+   "dioses": [
+    "hachiman",
+    "artemis",
+    "apollo",
+    "xbalanque",
+    "cupid"
+   ],
+   "build": {
+    "dios": "artemis",
+    "items": [
+     "qins-blade",
+     "tyrfing",
+     "the-executioner",
+     "dominance",
+     "riptalon",
+     "devourers-gauntlet"
+    ],
+    "inicial": "hunters-cowl"
+   },
+   "parche_verificado": "OB48",
+   "fuente": "Deducción propia a partir de las notas del OB48 (https://wiki.smite2.com/w/SMITE_2_Open_Beta_48), el catálogo de objetos del OB48 y las partidas de Joust del OB47 en Smite2.live",
+   "pendiente_verificar": true
+  },
+  {
+   "id": "soul-reaver-magos",
+   "titulo": "Soul Reaver en magos con mucha Inteligencia",
+   "tipo": "build",
+   "confianza": "baja",
+   "posiblemente_roto": false,
+   "resumen": "Mismo tipo de buff para magos: Soul Reaver pega más mientras más Inteligencia lleves. En el OB47 estaba entre los 6 objetos con peor resultado en Joust (40.5% en 474 partidas; de 88 objetos completos con más de 100 partidas). Con una build de Inteligencia pura puede volverse la respuesta contra equipos con dos tanques. Actualización: el hotfix del 19 de noviembre le quitó la mitad del buff, así que ya no esperamos que esté roto.",
+   "numeros": [
+    "Soul Reaver, Rod of Tahuti, Spear of Desolation, Obsidian Shard, Divine Ruin y The World Stone suman 470 de Inteligencia de objetos (560 con Archmage's Gem).",
+    "Antes del hotfix: el 3% de la vida de objetos del rival subía 1 punto por cada 80 de Inteligencia, a unos 8.9% (10% con el inicial). Con el hotfix (0.5 puntos por cada 80) queda en unos 5.9% (6.5% con el inicial), en cada habilidad.",
+    "No sabemos si cuenta el 25% extra de Rod of Tahuti; si cuenta, sube un poco más.",
+    "Con el hotfix ya no lo marcamos como «puede estar roto»."
+   ],
+   "dioses": [
+    "eset",
+    "baron-samedi",
+    "hel",
+    "discordia",
+    "ah-puch"
+   ],
+   "build": {
+    "dios": "eset",
+    "items": [
+     "soul-reaver",
+     "rod-of-tahuti",
+     "spear-of-desolation",
+     "obsidian-shard",
+     "divine-ruin",
+     "the-world-stone"
+    ],
+    "inicial": "archmages-gem"
+   },
+   "parche_verificado": "OB48",
+   "fuente": "Deducción propia a partir de las notas del OB48 (https://wiki.smite2.com/w/SMITE_2_Open_Beta_48), el catálogo de objetos del OB48 y las partidas de Joust del OB47 en Smite2.live",
+   "pendiente_verificar": true
+  },
+  {
+   "id": "hou-yi-inteligencia",
+   "titulo": "Hou Yi de habilidades con Inteligencia (experimento)",
+   "tipo": "build",
+   "confianza": "baja",
+   "posiblemente_roto": false,
+   "resumen": "Las habilidades de Hou Yi escalan con Fuerza e Inteligencia a la vez, y el parche subió la parte de Inteligencia. Casi nadie lo juega así: solo 7 de sus 124 partidas de Joust del OB47 llevaban algún objeto de Inteligencia. Es lo más raro de probar, y también lo que más podría sorprender.",
+   "numeros": [
+    "Ricochet al rango 5 con su build normal (95 de Fuerza): unos 322 de daño. Con una build de Inteligencia (405): unos 548.",
+    "Divebomb al rango 5: unos 287 contra unos 493.",
+    "Sus básicos escalan 100% con Fuerza o daño de ataque y 20% con Inteligencia. Con la build de Inteligencia pierde daño de ataque de objetos (60 contra 125), pero Nimble Ring da +1 de daño de ataque y +1% de velocidad por cada 10 de Inteligencia, y el 20% de 405 suma unos 81. Sin probarlo no sabemos cuánto pierde en básicos.",
+    "Cálculo con stats fijas y adaptativas, sin el 25% de Rod of Tahuti ni pasivas."
+   ],
+   "dioses": [
+    "hou-yi"
+   ],
+   "build": {
+    "dios": "hou-yi",
+    "items": [
+     "nimble-ring",
+     "rod-of-tahuti",
+     "soul-reaver",
+     "spear-of-desolation",
+     "obsidian-shard",
+     "the-executioner"
+    ],
+    "inicial": "sharpshooters-arrow"
+   },
+   "parche_verificado": "OB48",
+   "fuente": "Deducción propia a partir de las notas del OB48 (https://wiki.smite2.com/w/SMITE_2_Open_Beta_48), el catálogo de objetos del OB48 y las partidas de Joust del OB47 en Smite2.live",
+   "pendiente_verificar": true
+  },
+  {
+   "id": "khepri-tanque",
+   "titulo": "Khepri tanque de verdad",
+   "tipo": "dios",
+   "confianza": "media",
+   "posiblemente_roto": false,
+   "resumen": "Su Rising Dawn ahora da más mitigación a los aliados según las protecciones de objetos de Khepri. En Joust casi no se le arma así: en 51 de sus 87 partidas del OB47 no llevaba ningún objeto con protecciones, y en 63 llevaba dos o más de Inteligencia. La prueba es ponerle protecciones.",
+   "numeros": [
+    "La ficha dice «mitigación extra = 3% de tus protecciones de objetos».",
+    "Con Breastplate of Valor, Genji's Guard, Kinetic Cuirass, Shell of Rebuke y Amanita Charm suma 240 de protecciones de objetos: 3% de 240 = +7.2 de mitigación.",
+    "Si se suma en puntos, en el rango 5 pasaría de 30% a unos 37%."
+   ],
+   "dioses": [
+    "khepri"
+   ],
+   "build": {
+    "dios": "khepri",
+    "items": [
+     "gauntlet-of-thebes",
+     "breastplate-of-valor",
+     "genjis-guard",
+     "kinetic-cuirass",
+     "shell-of-rebuke",
+     "amanita-charm"
+    ],
+    "inicial": "heroism"
+   },
+   "parche_verificado": "OB48",
+   "fuente": "Deducción propia a partir de las notas del OB48 (https://wiki.smite2.com/w/SMITE_2_Open_Beta_48), el catálogo de objetos del OB48 y las partidas de Joust del OB47 en Smite2.live",
+   "pendiente_verificar": true
+  },
+  {
+   "id": "contagion-nerf",
+   "titulo": "Contagion pega menos: los carries con robo de vida respiran",
+   "tipo": "objeto",
+   "confianza": "alta",
+   "posiblemente_roto": false,
+   "resumen": "La cuenta del recorte es segura: el golpe máximo de Contagion baja casi a la mitad. Los tanques que lo compraban contra carries (Kuzenbo, Ymir, Bacchus) pierden fuerza, y los carries con Riptalon o Devourer's Gauntlet sufren menos al pegarles.",
+   "numeros": [
+    "Golpe máximo antes: 10 cargas × 1% = 10% de vida máxima.",
+    "Ahora: 8 cargas × 0.7% = 5.6% de vida máxima.",
+    "El texto del juego no dice si es la vida máxima del rival o la de quien lleva el objeto; la proporción (−44%) es la misma en los dos casos."
+   ],
+   "dioses": [
+    "kuzenbo",
+    "ymir",
+    "bacchus",
+    "artemis",
+    "hachiman"
+   ],
+   "parche_verificado": "OB48",
+   "fuente": "Deducción propia a partir de las notas del OB48 (https://wiki.smite2.com/w/SMITE_2_Open_Beta_48), el catálogo de objetos del OB48 y las partidas de Joust del OB47 en Smite2.live",
+   "pendiente_verificar": true
+  },
+  {
+   "id": "izanami-baja",
+   "titulo": "Izanami probablemente baja",
+   "tipo": "dios",
+   "confianza": "media",
+   "posiblemente_roto": false,
+   "resumen": "El nerf va al Aspecto de la Hoz, y en Joust el 88% de sus partidas del OB47 lo usaban (ganando 53%; sin aspecto, 46%). Toca casi toda su forma de jugar: menos alcance del enraizamiento, menos daño de la ulti y menos velocidad de ataque.",
+   "numeros": [
+    "Radio del enraizamiento de Sickle Storm: 1.8 m → 1.4 m.",
+    "Daño inicial de Dark Portal al rango 5: 500 → 450, y su escalado de 40% a 30%.",
+    "Velocidad de ataque base −6% y daño de ataque base −5% con el aspecto."
+   ],
+   "dioses": [
+    "izanami"
+   ],
+   "parche_verificado": "OB48",
+   "fuente": "Deducción propia a partir de las notas del OB48 (https://wiki.smite2.com/w/SMITE_2_Open_Beta_48), el catálogo de objetos del OB48 y las partidas de Joust del OB47 en Smite2.live",
+   "pendiente_verificar": true
+  },
+  {
+   "id": "nox-dudosa",
+   "titulo": "Nox: más daño de golpe, pero con dudas",
+   "tipo": "dios",
+   "confianza": "baja",
+   "posiblemente_roto": false,
+   "resumen": "Pega más fuerte de golpe (Siphon Darkness y Night Terror), pero pierde daño en el tiempo y la fuente muestra enfriamientos más largos que las notas no mencionan. Venía de tier D en Joust (43%), así que no esperamos que suba mucho.",
+   "numeros": [
+    "Siphon Darkness: escalado de 90% a 100% de Inteligencia y sale en 0.4 s.",
+    "Enfriamientos en la fuente: Siphon Darkness 13 s y Shadow Step 15 s (antes 10 s); por verificar."
+   ],
+   "dioses": [
+    "nox"
+   ],
+   "parche_verificado": "OB48",
+   "fuente": "Deducción propia a partir de las notas del OB48 (https://wiki.smite2.com/w/SMITE_2_Open_Beta_48), el catálogo de objetos del OB48 y las partidas de Joust del OB47 en Smite2.live",
+   "pendiente_verificar": true
+  }
+ ],
+ "fecha_hotfix": "2026-11-19"
+}

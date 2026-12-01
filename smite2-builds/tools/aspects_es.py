@@ -87,6 +87,6 @@ CLASSES = {
  "Guerrero": ["Achilles","Amaterasu","Bellona","Chaac","Cu Chulainn","Gilgamesh","Guan Yu","Hercules","Horus","Hua Mulan","Mordred","Nike","Odin","Osiris","Sun Wukong"],
  "Guardián": ["Ares","Kumbhakarna","Artio","Athena","Atlas","Bacchus","Cabrakan","Cerberus","Charon","Ganesha","Geb","Jormungandr","Khepri","Kuzenbo","Sobek","Sylvanus","Xing Tian","Yemoja","Ymir"],
  "Mago": ["Agni","Ah Puch","Anubis","Aphrodite","Baron Samedi","Chronos","Discordia","Eset","Hades","Hecate","Hel","Ix Chel","Janus","Kukulkan","Merlin","Morgan Le Fay","Nox","Nu Wa","Poseidon","Princess Bari","Ra","Scylla","Sol","The Morrigan","Vulcan","Zeus"],
- "Cazador": ["Anhur","Apollo","Artemis","Cernunnos","Chiron","Cupid","Danzaburou","Hachiman","Hou Yi","Ishtar","Izanami","Jing Wei","Medusa","Neith","Nut","Rama","Ullr","Xbalanque"],
+ "Cazador": ["Heimdallr","Anhur","Apollo","Artemis","Cernunnos","Chiron","Cupid","Danzaburou","Hachiman","Hou Yi","Ishtar","Izanami","Jing Wei","Medusa","Neith","Nut","Rama","Ullr","Xbalanque"],
 }
 CLASS_OF = {g: c for c, gs in CLASSES.items() for g in gs}

@@ -135,9 +135,9 @@ gen.pool=lambda r:[dict(x) for x in r['_pool']]
 def aspinfo(sl):
     en=items[sl]['name'].replace('Aspect of ','').strip(); es=ASPECTS_ES.get(en,(en,''))
     return dict(e=en,es=es[0],d=es[1],de=clean_en(items[sl]['desc'],300))
-STATS_PATCHES=('ob47','ob48')  # parches de las partidas usadas; cambiar al re-descargar
-STATS_LABEL='OB47 y OB48'
-GAME_PATCH='OB48'
+STATS_PATCHES=('ob47','ob48','ob49')  # parches de las partidas usadas; cambiar al re-descargar
+STATS_LABEL='OB47 al OB49'
+GAME_PATCH='OB49'
 G0={g['key']:g for g in json.load(open('gods.json'))}
 gods=[]
 for key,g in G0.items():
@@ -192,7 +192,7 @@ for key,g in G0.items():
     if top['prof']=='aa': tr.append('aa')
     if 'burst damage' in tags or 'stealth' in tags: tr.append('burst')
     slug=re.sub(r'[^a-z0-9]+','-',{'Daji':'Da Ji'}.get(g['name'],g['name']).lower()).strip('-')
-    gods.append(dict(k=key,s=slug,n=GODS_ES.get(g['name'],g['name']),e=g['name'],p=PAN_ES.get(g['pan'],g['pan']),pe=g['pan'],dmg='M' if 'magical' in tags else 'P',tr=tr,cls=CLASS_OF.get(g['name'],'Mago'),tier=tier,wr=round(100*W/N),tn=N,tn48=sum(1 for m in ms if m['patch']=='ob48'),roles=roles))
+    gods.append(dict(k=key,s=slug,n=GODS_ES.get(g['name'],g['name']),e=g['name'],p=PAN_ES.get(g['pan'],g['pan']),pe=g['pan'],dmg='M' if 'magical' in tags else 'P',tr=tr,cls=CLASS_OF.get(g['name'],'Mago'),tier=tier,wr=round(100*W/N),tn=N,tnp=sum(1 for m in ms if m['patch']==GAME_PATCH.lower()),roles=roles))
 gods.sort(key=lambda g:g['e'])
 # sprites
 os.makedirs(OUT+'/img',exist_ok=True); os.makedirs(OUT+'/cards',exist_ok=True); os.makedirs('img/item',exist_ok=True)

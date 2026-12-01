@@ -401,7 +401,7 @@ footer p { max-width: 90ch; }
   <div class="gut hero-in">
     <h1><small>Smite 2 · Joust 3 vs 3</small>Panteón de Builds</h1>
     <p class="sub" id="tSub">Elige a tu dios y recibe su build <b>ofensiva</b>, <b>híbrida</b> y <b>defensiva</b>, con lo que hace cada objeto y qué comprar según el equipo rival.</p>
-    <p class="patch"><b id="patch">OB48</b><span id="tPatch">Habilidades y objetos del OB48 · builds y tiers con partidas de Joust del OB47 y OB48</span></p>
+    <p class="patch"><b id="patch">OB49</b><span id="tPatch">Habilidades y objetos del OB49 · builds y tiers con partidas de Joust del OB47 al OB49</span></p>
     <div class="oracle">
       <label class="eyebrow" for="q" id="tAsk">¿A quién invocas?</label>
       <input id="q" type="search" list="godlist" placeholder="Zeus, Atenea, Anubis…" autocomplete="off">
@@ -534,7 +534,7 @@ const EN = {
   "Nombre": "Name", "Tier (mejor primero)": "Tier (best first)", "% de victorias": "Win rate", "Más jugados": "Most played",
   "Panteón": "Pantheon", "Ordenar por": "Sort by", "¿A quién invocas?": "Who do you summon?",
   "Zeus, Atenea, Anubis…": "Zeus, Athena, Anubis…",
-  "Habilidades y objetos del OB48 · builds y tiers con partidas de Joust del OB47 y OB48": "OB48 abilities and items · builds and tiers from OB47 and OB48 Joust games",
+  "Habilidades y objetos del OB49 · builds y tiers con partidas de Joust del OB47 al OB49": "OB49 abilities and items · builds and tiers from OB47 to OB49 Joust games",
   "Elige a tu dios y recibe su build <b>ofensiva</b>, <b>híbrida</b> y <b>defensiva</b>, con lo que hace cada objeto y qué comprar según el equipo rival.": "Pick your god and get their <b>offensive</b>, <b>hybrid</b> and <b>defensive</b> build, with what each item does and what to buy against the enemy team.",
   "Las builds salen de las partidas de Joust más recientes de cada dios publicadas en Smite2.live: qué objetos compraron y en cuántas partidas. El catálogo de objetos y las imágenes también vienen de ahí, salvo el retrato y la carta de Kumbhakarna y los íconos de objetos evolucionados, que son de la wiki oficial de Smite 2.": "Builds come from each god's most recent Joust matches published on Smite2.live: which items were bought and in how many games. The item catalog and images come from there too, except Kumbhakarna's portrait and card and the evolved item icons, which come from the official Smite 2 wiki.",
   "Los nombres en español son traducción propia: si tu juego está en inglés, guíate por el nombre en cursiva y por el ícono. Sitio de fans, sin relación con Hi-Rez ni Titan Forge Games.": "Item text in English is the in-game description. Fan site, not affiliated with Hi-Rez or Titan Forge Games."
@@ -822,7 +822,7 @@ function renderHabilidades() {
   const summary = !fxSel.length ? L("Elige uno o más efectos para ver qué dioses los tienen y con qué habilidad.", "Pick one or more effects to see which gods have them and on which ability.")
     : L(`${count} dioses, ${nab} habilidades`, `${count} gods, ${nab} abilities`);
   el.innerHTML = `<div class="sec-head"><span class="eyebrow">${L("Habilidades por efecto", "Abilities by effect")}</span><h2>${L("¿Quién aturde, silencia o jala?", "Who stuns, silences or pulls?")}</h2>
-      <p>${L("Los efectos salen de la ficha de cada habilidad en Smite2.live (parche OB48). El nombre y el texto de la habilidad están en inglés, como en el juego.", "Effects come from each ability's page on Smite2.live (patch OB48).")}</p></div>
+      <p>${L(`Los efectos salen de la ficha de cada habilidad en Smite2.live (parche ${esc(DATA.parche_juego || "")}). El nombre y el texto de la habilidad están en inglés, como en el juego.`, `Effects come from each ability's page on Smite2.live (patch ${esc(DATA.parche_juego || "")}).`)}</p></div>
     <div class="panel">
       <div class="chips" role="group" aria-label="${L("Efectos", "Effects")}">${chips}</div>
       <div class="bar">
@@ -1601,18 +1601,18 @@ function probarHTML() {
   };
   const roto = L2.filter(x => x.posiblemente_roto), resto = L2.filter(x => !x.posiblemente_roto);
   return `<section class="panel"><div class="sec-head"><span class="eyebrow">${L("Para probar este parche", "Worth trying this patch")}</span><h2>${L("Lo que puede estar fuerte (y lo que baja)", "What could be strong (and what drops)")}</h2>
-      <p>${L("Son deducciones nuestras con los números del parche, no estadísticas: se escribieron antes de que hubiera partidas del OB48. Cada una dice qué tan seguros estamos.", "These are our deductions from the patch numbers, written before OB48 games existed.")}</p></div>
+      <p>${L("Son deducciones nuestras con los números del parche, no estadísticas: se escribieron con las notas del parche, antes de tener partidas suficientes. Cada una dice qué tan seguros estamos.", "These are our deductions from the patch numbers, written before there were enough games.")}</p></div>
     ${roto.length ? `<div class="sits">${roto.map(card).join("")}</div>` : ""}
     ${resto.length ? `<div class="sits">${resto.map(card).join("")}</div>` : ""}</section>`;
 }
 // ---------- Posible meta ----------
-// Pronóstico: winrate del OB47 en Joust (ajustado por pocas partidas) + cambios del OB48 al dios + cambios a los objetos que compra.
+// Pronóstico: winrate en Joust (ajustado por pocas partidas) + cambios del parche al dios + cambios a los objetos que compra.
 const META_CLS = [["Mago", "Magos", "Mages"], ["Asesino", "Asesinos", "Assassins"], ["Guardián", "Tanques", "Tanks"], ["Guerrero", "Guerreros", "Warriors"], ["Cazador", "Cazadores", "Hunters"]];
 function metaInfo(g) {
   const r = Object.values(g.roles)[0], K = 40, n = g.tn || 0, wins = (g.wr || 50) * n / 100;
   const adj = n ? (wins + 0.5 * K) / (n + K) * 100 : 50;   // winrate encogido hacia 50%
   const why = []; let d = 0;
-  const old = n ? 1 - (g.tn48 || 0) / n : 1;   // las partidas del OB48 ya traen el cambio: solo se ajusta la parte de antes
+  const old = n ? 1 - (g.tnp || 0) / n : 1;   // las partidas del parche actual ya traen el cambio: solo se ajusta la parte de antes
   for (const c of NOVC) { if (c.aplica_joust === false || c.peso_meta == null) continue;
     if (c.tipo === "dios" && c.ref === g.s && c.peso_meta) { const v = c.peso_meta * old; d += v; why.push({ v, t: c.titulo }); }
     if (c.tipo === "objeto" && c.peso_meta && r && !r.nodata) { const pk = godPicks(g, r).get(c.ref) || 0; if (pk >= 10) { const v = c.peso_meta * pk / 100 * old; d += v; why.push({ v, t: L(`${c.titulo} (lo compra en el ${pk}% de sus partidas)`, `${c.titulo} (bought in ${pk}% of games)`) }); } } }
@@ -1627,7 +1627,7 @@ function renderMeta() {
     return `<article class="meta-card">
       <div class="meta-top"><span class="meta-rank">${i + 1}</span><button class="foe" type="button" data-slug="${g.s}" data-go="god">${face(g)}<span>${esc(N(g))}</span></button>
         <span class="meta-score"><b>${m.score.toFixed(1)}</b><small>${L("pronóstico", "forecast")}</small></span></div>
-      <p class="muted">${L(`Tier ${g.tier || "?"}, ${g.wr}% de victorias en ${m.n} partidas (${g.tn48 || 0} del OB48).`, `Tier ${g.tier || "?"}, ${g.wr}% wins in ${m.n} games (${g.tn48 || 0} from OB48).`)}${m.n < 100 ? ` <span class="pend">${L("pocas partidas", "few games")}</span>` : ""}</p>
+      <p class="muted">${L(`Tier ${g.tier || "?"}, ${g.wr}% de victorias en ${m.n} partidas (${g.tnp || 0} del ${esc(NOV.parche || "")}).`, `Tier ${g.tier || "?"}, ${g.wr}% wins in ${m.n} games (${g.tnp || 0} from ${esc(NOV.parche || "")}).`)}${m.n < 100 ? ` <span class="pend">${L("pocas partidas", "few games")}</span>` : ""}</p>
       ${m.why.length ? `<ul class="meta-why">${m.why.map(w => `<li class="${w.v > 0 ? "up" : "down"}"><b>${w.v > 0 ? "▲ +" : "▼ "}${w.v.toFixed(1)}</b> ${esc(w.t)}</li>`).join("")}</ul>` : `<p class="muted">${L("El parche no lo tocó: se queda donde estaba.", "Untouched by the patch.")}</p>`}
       ${b.length ? `<div class="meta-build">${b.map(id => `<span class="mb-it${chg.has(id) ? " chg" : ""}" title="${esc(iName(IBY[id]))}${chg.has(id) ? L(" · cambió en el parche", " · changed this patch") : ""}"><span class="ic spr-a" style="${posA(IBY[id].i)}"></span></span>`).join("")}</div>` : ""}
       <div class="chips">${b.length ? `<button class="chip" type="button" data-calcgod="${g.s}" data-calcrole="${Object.keys(g.roles)[0]}">${L("Ver cuánto pega", "See damage")}</button>` : ""}<button class="chip" type="button" data-slug="${g.s}" data-go="god">${L("Ver builds", "See builds")}</button></div>
@@ -1637,13 +1637,13 @@ function renderMeta() {
   const down = metaRows.filter(m => m.d < -0.5).sort((a, b) => a.d - b.d);
   const novos = G.filter(g => !g.tn);
   el.innerHTML = `<div class="sec-head"><span class="eyebrow">${L("Pronóstico", "Forecast")} · ${esc(NOV.parche || "")}</span><h2>${L("Posible meta de Joust", "Possible Joust meta")}</h2>
-      <p>${L(`Los 3 mejores de cada clase si juntamos cómo les fue en sus partidas de Joust (OB47 y las primeras del OB48) con lo que el ${esc(NOV.parche || "")} les subió o les bajó, a ellos y a los objetos que compran. Es una deducción: lo confirmamos cuando haya partidas del parche nuevo.`, "Top 3 per class combining OB47–OB48 results with this patch's buffs and nerfs to them and their items. A deduction until new-patch matches exist.")}</p></div>
+      <p>${L(`Los 3 mejores de cada clase si juntamos cómo les fue en sus partidas de Joust (${esc(DATA.patch || "")}) con lo que el ${esc(NOV.parche || "")} les subió o les bajó, a ellos y a los objetos que compran. Es una deducción: lo confirmamos cuando haya partidas del parche nuevo.`, "Top 3 per class combining " + (DATA.patch || "") + " results with this patch's buffs and nerfs to them and their items. A deduction until new-patch matches exist.")}</p></div>
     ${cols}
     ${down.length ? `<section class="panel"><div class="sec-head"><span class="eyebrow">${L("Los que bajan", "Going down")}</span><h2>${L("Nerfeados o con objetos nerfeados", "Nerfed or with nerfed items")}</h2></div><div class="foes">${down.map(m => `<button class="foe" type="button" data-slug="${m.g.s}" data-go="god">${face(m.g)}<span>${esc(N(m.g))} · ${m.d.toFixed(1)}</span></button>`).join("")}</div></section>` : ""}
     ${novos.length ? `<section class="panel"><div class="sec-head"><span class="eyebrow">${L("Sin datos", "No data")}</span><h2>${L("Nuevos", "New")}</h2><p>${L("Todavía no hay partidas de Joust con ellos, así que no entran al pronóstico.", "No Joust matches yet.")}</p></div><div class="foes">${novos.map(g => `<button class="foe" type="button" data-slug="${g.s}" data-go="god">${face(g)}<span>${esc(N(g))}</span></button>`).join("")}</div></section>` : ""}
     <details class="orig"><summary>${L("Cómo se calcula", "How it's calculated")}</summary><ul class="plain">
-      <li>${L("Punto de partida: su porcentaje de victorias en Joust del OB47 y OB48, acercado a 50% cuando tiene pocas partidas (como si tuviera 40 partidas más empatadas).", "Start: OB47–OB48 Joust win rate, pulled toward 50% for small samples.")}</li>
-      <li>${L("Las partidas del OB48 ya traen los cambios del parche, así que los puntos de buffs y nerfs solo se aplican a la parte de sus partidas que es del OB47.", "OB48 games already include the changes, so buff/nerf points only apply to the OB47 share.")}</li>
+      <li>${L(`Punto de partida: su porcentaje de victorias en Joust (${esc(DATA.patch || "")}), acercado a 50% cuando tiene pocas partidas (como si tuviera 40 partidas más empatadas).`, "Start: Joust win rate, pulled toward 50% for small samples.")}</li>
+      <li>${L(`Las partidas del ${esc(NOV.parche || "")} ya traen sus cambios, así que los puntos de buffs y nerfs solo se aplican a la parte de sus partidas que es de parches anteriores.`, "Current-patch games already include the changes, so buff/nerf points only apply to older games.")}</li>
       <li>${L("Cambios al dios: un buff suma y un nerf resta puntos según qué tan grande es (de 0.5 a 3). Reworks y cambios mixtos no suman ni restan.", "God changes add or subtract 0.5–3 points.")}</li>
       <li>${L("Cambios a objetos: los puntos del cambio por el % de partidas en que ese dios compra el objeto (solo si es 10% o más).", "Item changes: points × how often the god buys the item.")}</li>
       <li>${L("Los cambios a un aspecto se cuentan para todo el dios. Los puntos los pusimos nosotros leyendo las notas del parche.", "Aspect changes count for the whole god. Points are our own reading of the notes.")} <span class="pend">${L("deducción", "deduction")}</span></li>
@@ -1728,7 +1728,7 @@ function renderHall() {
           <div><span class="v">${r.n}</span><span class="l">${t("Partidas analizadas")}${r.nodata ? "" : small}</span></div>
           <div><span class="v">${t(PROF_SHORT[r.prof])}</span><span class="l">${t("Así lo juegan")}</span></div>
         </div>
-        ${r.nodata ? `<p class="rule">${L(`${esc(g.n)} salió en el OB48 y todavía no hay partidas de Joust suficientes para calcular su tier y sus builds. Sí están sus habilidades.`, `${esc(g.e)} was released in OB48 and there are not enough Joust games yet for a tier or builds. Abilities are listed.`)}</p>` : ""}
+        ${r.nodata ? `<p class="rule">${L(`${esc(g.n)} salió hace poco y todavía no hay partidas de Joust suficientes para calcular su tier y sus builds. Sí están sus habilidades.`, `${esc(g.e)} was released recently and there are not enough Joust games yet for a tier or builds. Abilities are listed.`)}</p>` : ""}
         ${novBanner("dios", g.s)}
         ${r.old ? `<p class="muted">${L(`Hay pocas partidas de este parche con ${esc(g.n)}, así que incluí las de parches anteriores.`, `There are few games on this patch for ${esc(g.e)}, so earlier patches are included.`)}</p>` : ""}
         <div class="kit">
