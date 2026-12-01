@@ -35,7 +35,7 @@
     "Mighty Yawn: ya ralentiza a los que despiertan antes de tiempo.",
     "Con aspecto: la explosión de Mighty Yawn sube de 80–200 + 60% a 100–260 + 75% de Inteligencia (cada golpe repetido al mismo enemigo hace 30%), y ya le pega a los que están en el aire por su Epic Uppercut."
    ],
-   "efecto": "Su aspecto era lo peor de su kit en Joust (33% de victorias en 197 partidas); este buff va directo ahí.",
+   "efecto": "Su aspecto era lo peor de su kit en Joust (34% de victorias en 273 partidas); este buff va directo ahí.",
    "aplica_joust": true,
    "parche_verificado": "OB49",
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49",
@@ -52,7 +52,7 @@
     "Mitigate Wounds: velocidad de ataque de 15–25% a 20–30%.",
     "Con aspecto: más curación por carga (14–34) y más blindaje (5–17)."
    ],
-   "efecto": "Venía en tier C (46%). Más daño en su 1 y más velocidad de ataque lo deberían subir.",
+   "efecto": "Venía en tier C (46% en 398 partidas). Más daño en su 1 y más velocidad de ataque lo deberían subir.",
    "aplica_joust": true,
    "parche_verificado": "OB49",
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49",
@@ -98,7 +98,7 @@
    "cambios": [
     "Con aspecto: el clon escala de 12.5–17.5% de Fuerza + 2.5–2.7% de Inteligencia a 15–25% + 3–5%."
    ],
-   "efecto": "Su aspecto ganaba 36% en Joust (39 partidas): el clon pega bastante más.",
+   "efecto": "Su aspecto ganaba 38% en Joust (48 partidas): el clon pega bastante más.",
    "aplica_joust": true,
    "parche_verificado": "OB49",
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49",
@@ -267,7 +267,7 @@
     "Death Draws Nigh: penetración por carga de 0.3% a 0.25%.",
     "Dark Portal: daño base de 180–500 a 170–450."
    ],
-   "efecto": "Segundo nerf seguido. En el OB48 bajó poco (51% en 297 partidas).",
+   "efecto": "Segundo nerf seguido. En el OB48 bajó poco (49% en 403 partidas, contra 53% en el OB47).",
    "aplica_joust": true,
    "parche_verificado": "OB49",
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49",
@@ -283,7 +283,7 @@
     "Devour Souls: curación de 2.5% de protecciones + 8% de Inteligencia a 2.5% + 6%.",
     "Pillar of Agony: protecciones de 20–80 a 20–60 (+10% de protecciones)."
    ],
-   "efecto": "Ya estaba en tier D (44%).",
+   "efecto": "Ya estaba en tier D (45%).",
    "aplica_joust": true,
    "parche_verificado": "OB49",
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49",
@@ -328,7 +328,7 @@
    "cambios": [
     "Con aspecto: el daño enlazado de Back Off! baja de 60–250 a 50–170."
    ],
-   "efecto": "Su aspecto ya ganaba 43% en Joust.",
+   "efecto": "Su aspecto ya ganaba 43% en Joust (457 partidas).",
    "aplica_joust": true,
    "parche_verificado": "OB49",
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49",
@@ -387,7 +387,7 @@
      "the-executioner",
      "tyrfing"
     ],
-    "texto": "Sigue sirviendo si peleas con poca vida: esa parte no cambió y venía en tier A. Si lo comprabas por el daño de siempre, The Executioner (tier A, quita protecciones con cada básico) o Tyrfing (tier B, daño extra en cada básico) te dan daño constante.",
+    "texto": "Sigue sirviendo si peleas con poca vida: esa parte no cambió y venía en tier A. Si lo comprabas por el daño de siempre, The Executioner (tier A, quita protecciones con cada básico) o Tyrfing (tier A, daño extra en cada básico) te dan daño constante.",
     "fuente": "Deducción a partir del catálogo del OB49 y la lista de objetos de esta página",
     "pendiente_verificar": true
    }
@@ -430,7 +430,7 @@
    "cambios": [
     "Fuerza de 30 a 35."
    ],
-   "efecto": "Ya era tier S en Joust.",
+   "efecto": "Ya era de lo mejor en Joust (tier A).",
    "aplica_joust": true,
    "parche_verificado": "OB49",
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49",
@@ -550,7 +550,7 @@
      "stygian-anchor",
      "mystical-mail"
     ],
-    "texto": "Sigue usándolo contra carries con robo de vida (Garra Desgarradora / Riptalon, Guantelete del Devorador): sus stats no cambiaron y era tier A. Si lo que buscas es cortarles la curación, Ancla Estigia (Stygian Anchor) quita 40% de curación al pegarles, aunque en Joust rindió poco (tier D). Si el rival no roba vida, Cota Mística (Mystical Mail) te da protección física y daño de área sin depender de cargas.",
+    "texto": "Sigue usándolo contra carries con robo de vida (Garra Desgarradora / Riptalon, Guantelete del Devorador): sus stats no cambiaron y sigue en tier B. Si lo que buscas es cortarles la curación, Ancla Estigia (Stygian Anchor) quita 40% de curación al pegarles, aunque en Joust rindió poco (tier D). Si el rival no roba vida, Cota Mística (Mystical Mail) te da protección física y daño de área sin depender de cargas.",
     "fuente": "Deducción a partir del catálogo del OB48 y la lista de objetos de esta página (tiers del OB47)",
     "pendiente_verificar": true
    }
@@ -578,7 +578,7 @@
    "tipo": "dios",
    "confianza": "media",
    "posiblemente_roto": false,
-   "resumen": "Su aspecto era lo peor en Joust (33% en 197 partidas, contra 47% sin aspecto). El parche le sube a la vez el daño de Groggy Strike (+20% de base y escalado de 50% a 60%) y la explosión del bostezo del aspecto (+25% de base y escalado de 60% a 75%). Vale la pena probarlo con build de Inteligencia, como la que ya le arman con aspecto.",
+   "resumen": "Su aspecto era lo peor en Joust (34% en 273 partidas, contra 46% sin aspecto). El parche le sube a la vez el daño de Groggy Strike (+20% de base y escalado de 50% a 60%) y la explosión del bostezo del aspecto (+25% de base y escalado de 60% a 75%). Vale la pena probarlo con build de Inteligencia, como la que ya le arman con aspecto.",
    "numeros": [
     "Groggy Strike en rango 5: 320 + 50% → 380 + 60% de Inteligencia. Con 400 de Inteligencia: 520 → 620.",
     "Explosión de Mighty Yawn con aspecto en rango 5: 200 + 60% → 260 + 75%. Con 400 de Inteligencia: 440 → 560.",
@@ -609,7 +609,7 @@
    "tipo": "dios",
    "confianza": "media",
    "posiblemente_roto": false,
-   "resumen": "Venía en tier C (46% en 331 partidas). El parche le sube el daño de su 1 y la velocidad de ataque de su 3, que es justo lo que le falta para pelear el lado de duelo de Joust.",
+   "resumen": "Venía en tier C (46% en 398 partidas). El parche le sube el daño de su 1 y la velocidad de ataque de su 3, que es justo lo que le falta para pelear el lado de duelo de Joust.",
    "numeros": [
     "Earthbreaker: 65% → 75% de Fuerza. Con 150 de Fuerza son 15 de daño más por golpe.",
     "Mitigate Wounds en rango 5: 25% → 30% de velocidad de ataque."
@@ -639,7 +639,7 @@
    "tipo": "dios",
    "confianza": "media",
    "posiblemente_roto": false,
-   "resumen": "Sobek ya es de los mejores tanques del pronóstico (54% en 250 partidas). Con su aspecto, Tail Whip pasa de 13 s a 8 s de enfriamiento: casi el doble de golpes que avientan por pelea. Si a tu equipo le gusta encadenar control (como con Jano), es el momento de probarlo.",
+   "resumen": "Sobek ya es de los mejores tanques del pronóstico (55% en 307 partidas). Con su aspecto, Tail Whip pasa de 13 s a 8 s de enfriamiento: casi el doble de golpes que avientan por pelea. Si a tu equipo le gusta encadenar control (como con Jano), es el momento de probarlo.",
    "numeros": [
     "Enfriamiento de Tail Whip con aspecto: 13 s → 8 s (38% menos).",
     "En una pelea de 20 s pasa de 2 a 3 latigazos."
@@ -691,7 +691,7 @@
    "tipo": "dios",
    "confianza": "media",
    "posiblemente_roto": false,
-   "resumen": "Segundo nerf seguido: menos penetración por carga de su pasiva y menos daño base en Dark Portal. En el OB48 apenas bajó (51% de victorias en sus 297 partidas), así que puede que se mantenga en B, pero ya no esperamos que suba.",
+   "resumen": "Segundo nerf seguido: menos penetración por carga de su pasiva y menos daño base en Dark Portal. En el OB48 apenas bajó (49% de victorias en sus 403 partidas), así que puede que se mantenga en B, pero ya no esperamos que suba.",
    "numeros": [
     "Penetración por carga: 0.3% → 0.25% (a 20 cargas: 6% → 5%).",
     "Dark Portal en rango 5: 500 → 450 de daño base."
