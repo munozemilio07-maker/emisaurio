@@ -203,6 +203,13 @@ body.noscroll { overflow: hidden; }
 .gold-pieces button { width: 100%; display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; text-align: left; padding: 4px 6px; background: none; border: 1px solid transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .gold-pieces button:hover { border-color: var(--line); } .gold-pieces small { color: var(--muted); font-size: 12px; min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; } .gold-pieces b { font-variant-numeric: tabular-nums; }
 .gold-pieces li.done button { opacity: .45; text-decoration: line-through; } .gold-pieces li.now button { border-color: var(--gold); background: rgba(232,190,110,.08); }
+.gold-mini { margin: 6px 0 10px; border: 1px solid var(--line); background: var(--void); }
+.gold-mini summary { cursor: pointer; padding: 8px 10px; font-family: var(--font-head); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.gold-mini ol { list-style: none; margin: 0; padding: 0 10px 6px; display: grid; gap: 8px; }
+.gm-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; } .gm-h span { margin-left: auto; font-size: 12.5px; color: var(--muted); } .gm-h span b { color: var(--gold); }
+.gm-p { font-size: 12.5px; color: var(--muted); line-height: 1.5; padding-left: 32px; } .gm-p b { color: var(--ink); font-weight: 600; }
+.gold-mini .chip { margin: 0 10px 10px; }
+.gold-mini .gico { flex: none; width: 26px; height: 26px; margin: 0; } .gold-mini .gico .ic { width: 26px; height: 26px; margin: 0; }
 .calc-build { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
 .goal-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .goal { display: grid; gap: 4px; text-align: left; padding: 12px 14px; background: var(--stone); border: 1px solid var(--line); color: var(--ink); font: inherit; cursor: pointer; }
@@ -623,6 +630,7 @@ function buildHTML(kind, r) {
     <header><h3>${t(KIND[kind].t)}${isMeta ? `<span class="crown">${t("La más jugada en Joust")}</span>` : ""}</h3>
     <p class="when">${t(KIND[kind].w)}</p></header>
     <ol>${rows}</ol>
+    ${goldMiniHTML(b.map(x => x[0]).filter(id => IBY[id]).slice(0, 6), evo ? evo.id : "", kind, cur ? cur.role : "")}
     <button class="copy" type="button" data-copy="${esc(txt)}">${t("Copiar lista")}</button>
   </article>`;
 }
@@ -1164,10 +1172,11 @@ function bldSummary(g, r) {
 const pieceCost = it => it.costo - (it.componentes || []).reduce((n, c) => n + (IBY[c] ? IBY[c].costo : 0), 0);
 function pieceList(id, out, parent) { const it = IBY[id]; if (!it) return out; for (const c of it.componentes || []) pieceList(c, out, id); out.push({ id, cost: pieceCost(it), top: !parent }); return out; }
 let GOLD = { now: "", paso: 0, key: "" };
-function goldSteps(r) {
-  const st = bldStarter(r), base = st && STARTER_BASE[st], steps = [];
+function goldSteps(r) { return goldStepsFor(BLD.items, bldStarter(r)); }
+function goldStepsFor(items, st) {
+  const base = st && STARTER_BASE[st], steps = [];
   if (base && IBY[base]) steps.push({ id: base, cost: IBY[base].costo, top: true, item: base, starter: true });
-  for (const id of BLD.items) for (const p of pieceList(id, [])) steps.push(Object.assign(p, { item: id }));
+  for (const id of items) for (const p of pieceList(id, [])) steps.push(Object.assign(p, { item: id }));
   if (st && IBY[st]) steps.push({ id: st, cost: base && IBY[base] ? IBY[st].costo - IBY[base].costo : IBY[st].costo, top: true, item: st, upgrade: true });
   let acc = 0; for (const x of steps) { acc += x.cost; x.acc = acc; }
   return steps;
@@ -1201,6 +1210,16 @@ function goldPlanHTML(g, r) {
     <div id="goldOut" class="gold-out">${goldOutHTML(steps)}</div>
     <div class="gold-list">${rows}</div>
     <p class="muted" style="font-size:13px">${L("Precios del catálogo del parche actual. No cuenta lo que te devuelven al vender ni descuentos.", "Current patch prices. Selling and discounts are not counted.")}</p></section>`;
+}
+// Versión corta del plan de oro para cada build de la ficha del dios.
+function goldMiniHTML(items, st, kind, role) {
+  const steps = goldStepsFor(items, st); if (!steps.length) return "";
+  const byItem = []; for (const x of steps) { const last = byItem[byItem.length - 1]; if (last && last.item === x.item && !x.starter && !x.upgrade && !last.special) last.rows.push(x); else byItem.push({ item: x.item, special: x.starter || x.upgrade, rows: [x] }); }
+  return `<details class="gold-mini"><summary>${L("Plan de oro", "Gold plan")} · ${fmt(steps[steps.length - 1].acc)} ${L("en total", "total")}</summary>
+    <ol>${byItem.map(gr => { const end = gr.rows[gr.rows.length - 1], first = gr.rows[0];
+      const name = first.starter ? L("Inicial", "Starter") + ": " + esc(iName(IBY[first.id])) : first.upgrade ? L("Mejorar inicial", "Upgrade starter") : esc(iName(IBY[gr.item]));
+      return `<li><div class="gm-h">${iMiniIcOf(gr.item)}<b>${name}</b><span>${L("listo a los", "done at")} <b>${fmt(end.acc)}</b></span></div>${gr.rows.length > 1 ? `<div class="gm-p">${gr.rows.map(x => `${esc(iName(IBY[x.id]))} <b>${fmt(x.cost)}</b>`).join(" → ")}</div>` : ""}</li>`; }).join("")}</ol>
+    <button class="chip" type="button" data-goldbuild="${kind}" data-goldrole="${role}">${L("Usarlo con mi oro en el Creador", "Use it with my gold in the Build maker")}</button></details>`;
 }
 function closeShop() { if (!BLD.open) return; BLD.open = false; BLD.slot = null; BLD.ghost = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && BLD.open) closeShop(); });
@@ -1966,6 +1985,10 @@ document.addEventListener("click", e => {
   const cg = t.closest("[data-calcgod]");
   if (cg) { const g0 = bySlug(cg.dataset.calcgod), r0 = g0 && g0.roles[cg.dataset.calcrole]; if (r0) { BLD.god = g0.s; BLD.role = cg.dataset.calcrole; BLD.items = r0.b[r0.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6); BLD.starter = ""; BLD.slot = null; saveBld(); setView("calculadora"); window.scrollTo(0, $(".views").offsetTop); } return; }
   if (t.closest("[data-rivalclear]")) { CALC.rival = ""; try { localStorage.removeItem("rival"); } catch (err) {} const y = window.scrollY; renderCalc(); window.scrollTo(0, y); return; }
+  const gb2 = t.closest("[data-goldbuild]");
+  if (gb2 && cur) { const r0 = cur.god.roles[gb2.dataset.goldrole] || cur.god.roles[cur.role], b0 = r0 && r0.b[gb2.dataset.goldbuild];
+    if (b0) { BLD.god = cur.god.s; BLD.role = gb2.dataset.goldrole || cur.role; BLD.items = b0.map(x => x[0]).filter(id => IBY[id]).slice(0, 6); BLD.starter = r0.evo && IBY[r0.evo[0]] ? r0.evo[0] : ""; BLD.slot = null; saveBld(); GOLD.key = ""; setView("creador"); const gp = $(".gold"); if (gp) gp.scrollIntoView({ block: "start" }); const gi = $("#goldNow"); if (gi) gi.focus({ preventScroll: true }); }
+    return; }
   const ps = t.closest("[data-paso]");
   if (ps) { const i = +ps.dataset.paso; GOLD.paso = ps.closest(".gold-pieces") ? i + 1 : i; if (ps.closest(".gold-pieces")) GOLD.now = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); return; }
   const ac = t.closest("[data-act]");
