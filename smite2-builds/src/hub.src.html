@@ -190,6 +190,19 @@ body.noscroll { overflow: hidden; }
 .duel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .duel-side { padding: 10px 12px; background: var(--stone); border: 1px solid var(--line); } .duel-side p { margin: 4px 0; }
 .duel-pick .picker-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .duel-pick .inp { flex: 1; min-width: 200px; }
+.gold-ask { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; } .gold-ask label { font-family: var(--font-head); color: var(--gold); letter-spacing: .06em; } .gold-ask .inp { width: 160px; flex: none; }
+.gold-out { padding: 10px 14px; border-left: 3px solid var(--gold); background: rgba(232,190,110,.05); margin-bottom: 14px; } .gold-out p { margin: 4px 0; }
+.gold-buy { margin: 4px 0; padding-left: 22px; display: grid; gap: 4px; } .gold-buy li { display: list-item; }
+.ok-tag { font-family: var(--font-head); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ok); }
+.gold-next { font-size: 16px; }
+.gico { display: inline-block; vertical-align: middle; } .gico .ic { display: block; width: 26px; height: 26px; border: 1px solid var(--line); }
+.gold-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.gold-item { background: var(--stone); border: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 6px; align-content: start; }
+.gold-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .gold-acc { margin-left: auto; font-size: 13px; color: var(--muted); } .gold-acc b { color: var(--gold); }
+.gold-pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.gold-pieces button { width: 100%; display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; text-align: left; padding: 4px 6px; background: none; border: 1px solid transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.gold-pieces button:hover { border-color: var(--line); } .gold-pieces small { color: var(--muted); font-size: 12px; min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; } .gold-pieces b { font-variant-numeric: tabular-nums; }
+.gold-pieces li.done button { opacity: .45; text-decoration: line-through; } .gold-pieces li.now button { border-color: var(--gold); background: rgba(232,190,110,.08); }
 .calc-build { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
 .goal-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .goal { display: grid; gap: 4px; text-align: left; padding: 12px 14px; background: var(--stone); border: 1px solid var(--line); color: var(--ink); font: inherit; cursor: pointer; }
@@ -1145,6 +1158,50 @@ function bldSummary(g, r) {
     ${covers ? `<div class="fblock"><span class="eyebrow">${L("Qué cubre", "What it covers")}</span><ul class="plain">${covers}</ul></div>` : ""}
     <div class="fblock"><span class="eyebrow">${L("Efectos de cada objeto", "Each item's effect")}</span><ul class="plain">${passives}</ul></div>`;
 }
+// ---------- Plan de oro ----------
+// Orden de compra pieza por pieza (componentes primero), con el precio de cada pieza y el oro acumulado.
+// El precio de una pieza es su costo total menos lo que ya cuestan sus componentes (así lo cobra el juego).
+const pieceCost = it => it.costo - (it.componentes || []).reduce((n, c) => n + (IBY[c] ? IBY[c].costo : 0), 0);
+function pieceList(id, out, parent) { const it = IBY[id]; if (!it) return out; for (const c of it.componentes || []) pieceList(c, out, id); out.push({ id, cost: pieceCost(it), top: !parent }); return out; }
+let GOLD = { now: "", paso: 0, key: "" };
+function goldSteps(r) {
+  const st = bldStarter(r), base = st && STARTER_BASE[st], steps = [];
+  if (base && IBY[base]) steps.push({ id: base, cost: IBY[base].costo, top: true, item: base, starter: true });
+  for (const id of BLD.items) for (const p of pieceList(id, [])) steps.push(Object.assign(p, { item: id }));
+  if (st && IBY[st]) steps.push({ id: st, cost: base && IBY[base] ? IBY[st].costo - IBY[base].costo : IBY[st].costo, top: true, item: st, upgrade: true });
+  let acc = 0; for (const x of steps) { acc += x.cost; x.acc = acc; }
+  return steps;
+}
+function goldOutHTML(steps) {
+  const now = Math.max(0, parseInt(GOLD.now, 10) || 0), from = Math.min(GOLD.paso, steps.length);
+  if (from >= steps.length) return `<p class="lead">${L("Ya compraste toda la build.", "Build complete.")}</p>`;
+  const buy = []; let left = now, i = from;
+  while (i < steps.length && steps[i].cost <= left) { buy.push(steps[i]); left -= steps[i].cost; i++; }
+  const next = steps[i];
+  const nm = x => esc(iName(IBY[x.id])) + (x.upgrade ? L(" (mejorar el inicial)", " (upgrade starter)") : "");
+  return `${now ? (buy.length ? `<p>${L("Con", "With")} <b>${fmt(now)}</b> ${L("de oro compra, en este orden:", "gold buy, in order:")}</p><ol class="gold-buy">${buy.map(x => `<li>${iMiniIcOf(x.id)} ${nm(x)} <b>${fmt(x.cost)}</b>${x.top && !x.starter && !x.upgrade ? ` <span class="ok-tag">${L("¡objeto completo!", "item done!")}</span>` : ""}</li>`).join("")}</ol><p class="muted">${L(`Te sobran ${fmt(left)}.`, `${fmt(left)} left over.`)}</p>` : `<p>${L(`Con ${fmt(now)} todavía no te alcanza para la siguiente pieza: no regreses a la base todavía.`, `${fmt(now)} isn't enough for the next piece yet.`)}</p>`) : ""}
+    ${next ? `<p class="gold-next">${L("Siguiente:", "Next:")} ${iMiniIcOf(next.id)} <b>${nm(next)}</b> ${L("cuesta", "costs")} <b>${fmt(next.cost)}</b>${now ? L(` · te faltan <b>${fmt(next.cost - left)}</b>`, ` · you need <b>${fmt(next.cost - left)}</b> more`) : ""}.</p>` : `<p class="lead">${L("Con eso terminas la build.", "That finishes the build.")}</p>`}`;
+}
+const iMiniIcOf = id => IBY[id] ? `<span class="gico"><span ${icAttr(IBY[id])}></span></span>` : "";
+function goldPlanHTML(g, r) {
+  if (!BLD.items.length) return "";
+  const steps = goldSteps(r), key = steps.map(x => x.id).join(",");
+  if (GOLD.key !== key) { GOLD.key = key; GOLD.paso = 0; }
+  const groups = []; for (const [i, x] of steps.entries()) { const last = groups[groups.length - 1]; if (last && last.item === x.item && !x.starter && !x.upgrade && !last.special) last.rows.push([i, x]); else groups.push({ item: x.item, special: x.starter || x.upgrade, rows: [[i, x]] }); }
+  const total = steps.length ? steps[steps.length - 1].acc : 0;
+  const rows = groups.map(gr => { const it = IBY[gr.item], end = gr.rows[gr.rows.length - 1][1], first = gr.rows[0][1];
+    const title = first.starter ? L("Inicial", "Starter") + ": " + esc(iName(IBY[first.id])) : first.upgrade ? L("Mejorar el inicial", "Upgrade starter") + ": " + esc(iName(it)) : esc(iName(it));
+    return `<div class="gold-item${end.acc <= 0 ? "" : ""}"><div class="gold-h">${iMiniIcOf(gr.item)}<b>${title}</b><span class="gold-acc">${L("listo a los", "done at")} <b>${fmt(end.acc)}</b></span></div>
+      ${gr.rows.length > 1 ? `<ol class="gold-pieces">${gr.rows.map(([i, x]) => `<li class="${i < GOLD.paso ? "done" : i === GOLD.paso ? "now" : ""}"><button type="button" data-paso="${i}" title="${L("Marcar como comprado hasta aquí", "Mark bought up to here")}">${iMiniIcOf(x.id)}<span>${esc(iName(IBY[x.id]))}</span><b>${fmt(x.cost)}</b><small>${fmt(x.acc)}</small></button></li>`).join("")}</ol>`
+        : `<ol class="gold-pieces"><li class="${gr.rows[0][0] < GOLD.paso ? "done" : gr.rows[0][0] === GOLD.paso ? "now" : ""}"><button type="button" data-paso="${gr.rows[0][0]}">${iMiniIcOf(first.id)}<span>${first.upgrade ? L("Pagar la mejora", "Pay the upgrade") : esc(iName(IBY[first.id]))}</span><b>${fmt(first.cost)}</b><small>${fmt(first.acc)}</small></button></li></ol>`}</div>`; }).join("");
+  return `<section class="panel gold"><div class="sec-head"><span class="eyebrow">${L("Plan de oro", "Gold plan")}</span><h2>${L("Cuánto oro necesitas para cada paso", "Gold for each step")}</h2>
+      <p>${L(`Compra pieza por pieza en este orden y nunca regreses a la base de balde. Cada pieza dice su precio y, en chiquito, el oro que llevas gastado en total. La build completa cuesta ${fmt(total)}. Toca una pieza para marcar que ya compraste hasta ahí.`, `Buy piece by piece in this order. Full build: ${fmt(total)}. Tap a piece to mark progress.`)}</p></div>
+    <div class="gold-ask"><label for="goldNow">${L("¿Cuánto oro traes?", "How much gold do you have?")}</label><input id="goldNow" class="inp" type="number" inputmode="numeric" min="0" step="50" placeholder="${L("Ej. 1200", "e.g. 1200")}" value="${esc(GOLD.now)}">
+      ${GOLD.paso ? `<button class="chip" type="button" data-paso="0">${L("Empezar de cero", "Start over")}</button>` : ""}</div>
+    <div id="goldOut" class="gold-out">${goldOutHTML(steps)}</div>
+    <div class="gold-list">${rows}</div>
+    <p class="muted" style="font-size:13px">${L("Precios del catálogo del parche actual. No cuenta lo que te devuelven al vender ni descuentos.", "Current patch prices. Selling and discounts are not counted.")}</p></section>`;
+}
 function closeShop() { if (!BLD.open) return; BLD.open = false; BLD.slot = null; BLD.ghost = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && BLD.open) closeShop(); });
 function bldActive() { return BLD.slot != null && BLD.slot >= 0 && BLD.slot < 6 ? Math.min(BLD.slot, BLD.items.length) : (BLD.items.length < 6 ? BLD.items.length : -1); }
@@ -1208,6 +1265,7 @@ function renderBuilder() {
         <div class="picker-row"><input id="foeQ2" type="search" list="godlist" class="inp" placeholder="${t("Agregar rival (hasta 3)…")}" autocomplete="off" aria-label="${t("Agregar rival (hasta 3)…")}">${E.length ? `<button class="chip" type="button" id="foeClear">${t("Limpiar")}</button>` : ""}</div>
         ${E.length ? `<div class="foes">${E.map(x => `<button class="foe" type="button" data-foe="${x.s}">${face(x)}<span>${esc(N(x))}</span><span class="x" aria-hidden="true">×</span></button>`).join("")}</div>` : `<p class="muted">${L("Agrega a los rivales para que las sugerencias y los avisos los tomen en cuenta.", "Add enemies so suggestions and warnings take them into account.")}</p>`}</div>
     </div>
+    ${goldPlanHTML(g, r)}
     ${goalsHTML(g, r)}
     <section class="panel"><div class="sec-head"><span class="eyebrow">${L("Resumen", "Summary")}</span><h2>${L("Qué hará tu build", "What your build does")}</h2></div>${bldSummary(g, r)}</section>
     ${shop}`;
@@ -1908,6 +1966,8 @@ document.addEventListener("click", e => {
   const cg = t.closest("[data-calcgod]");
   if (cg) { const g0 = bySlug(cg.dataset.calcgod), r0 = g0 && g0.roles[cg.dataset.calcrole]; if (r0) { BLD.god = g0.s; BLD.role = cg.dataset.calcrole; BLD.items = r0.b[r0.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6); BLD.starter = ""; BLD.slot = null; saveBld(); setView("calculadora"); window.scrollTo(0, $(".views").offsetTop); } return; }
   if (t.closest("[data-rivalclear]")) { CALC.rival = ""; try { localStorage.removeItem("rival"); } catch (err) {} const y = window.scrollY; renderCalc(); window.scrollTo(0, y); return; }
+  const ps = t.closest("[data-paso]");
+  if (ps) { const i = +ps.dataset.paso; GOLD.paso = ps.closest(".gold-pieces") ? i + 1 : i; if (ps.closest(".gold-pieces")) GOLD.now = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); return; }
   const ac = t.closest("[data-act]");
   if (ac) { const id = ac.dataset.act; if (ACT_ON.has(id)) ACT_ON.delete(id); else ACT_ON.add(id); saveAct();
     const y = window.scrollY; if (view === "calculadora") renderCalc(); else renderBuilder(); window.scrollTo(0, y); return; }
@@ -1976,6 +2036,7 @@ document.addEventListener("input", e => {
   if (e.target.id === "q") { const g = findGod(e.target.value); if (g) { if (view !== "dioses") setView("dioses", true); select(g); } }
   if (e.target.id === "foeQ" || e.target.id === "foeQ2") tryAddFoe(e.target, false);
   if (e.target.id === "bldQ") { BLD.q = norm(e.target.value); renderBuilder(); }
+  if (e.target.id === "goldNow") { GOLD.now = e.target.value; const g0 = bldGod(), o = $("#goldOut"); if (g0 && o) o.innerHTML = goldOutHTML(goldSteps(bldRole(g0))); }
   if (e.target.id === "bldGodQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { BLD.god = g2.s; BLD.role = ""; BLD.items = []; BLD.starter = ""; saveBld(); renderBuilder(); } }
   if (e.target.id === "godFilter") renderGods();
   if (e.target.id === "calcLvl") { CALC.lvl = +e.target.value; const v = $("#calcLvlV"); if (v) v.textContent = CALC.lvl; calcRefresh(); }
