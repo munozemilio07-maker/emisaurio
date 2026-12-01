@@ -1277,6 +1277,8 @@ function calcStats(g, items, starter, o) {
   S.asPct = at("vel_ataque_pct") + (it.as || 0);
   S.aps = (B.vel_ataque_base || 1) * (1 + S.asPct / 100);
   S.shred = Math.min(100, shred);
+  const tc = (CO.tope_critico || []).find(x => x.dios === g.s);
+  S.critCap = tc ? tc.bono_max / 100 : Infinity;   // bono máximo del crítico (Heimdallr: 50%)
   S.critExtra = ids.reduce((n, id) => n + (C_CRITX[id] ? C_CRITX[id].pct / 100 : 0), 0);
   S.onhit = ids.filter(id => C_HIT[id]).map(id => { const h = C_HIT[id]; let v = 0;
     if (h.int_pct) v = S.int * h.int_pct / 100; else if (h.por_nivel) v = h.base + h.por_nivel * o.lvl;
@@ -1320,7 +1322,7 @@ function calcHTML(g, r) {
   const rowsA = abil.map(a => abilityLines(a, S, CALC.rank).filter(l => l.kind !== "otro").map(l => `<tr><td><span class="slot sm">${esc(a.ranura === "otra" ? "+" : a.ranura)}</span> ${esc(a.nombre)}</td><td>${esc(trKey(l.key))}${l.perTick ? L(" (por pulso)", " (per tick)") : ""}</td>
     <td class="v ${l.kind}">${fmt(l.total)}${l.partial ? "*" : ""}</td><td class="muted">${fmt(l.base)} + ${esc(trVal(l.scal))}</td></tr>`).join("")).join("");
   const mitig = p => Math.round(100 * 100 / (100 + Math.max(0, p)));
-  const critA = S.basic * (1.5 + S.critExtra), critB = S.basic * (2.5 + S.critExtra);
+  const critA = S.basic * (1 + critBonus(S, 1.5)), critB = S.basic * (1 + critBonus(S, 2.5));
   // Sin cada objeto: recalcula todo (quitar uno puede cambiar el stat adaptativo).
   const key0 = abil.map(a => [a, abilityLines(a, S, CALC.rank)[0]]).filter(x => x[1] && x[1].kind === "dmg").slice(0, 4);
   const without = items.concat(st ? [st] : []).map(id => {
@@ -1353,7 +1355,7 @@ function calcHTML(g, r) {
         <p class="big">${fmt(S.basic)} <small>${L("de daño", "damage")}${S.basicType ? " " + S.basicType : ""}</small></p>
         <p class="muted">${L(`${fmt(S.inhand)} de daño de ataque + ${fmt(S.str)} de Fuerza + 20% de ${fmt(S.int)} de Inteligencia${S.basicDefault ? " (escalado por defecto de la wiki)" : ""}.`, `${fmt(S.inhand)} attack damage + Strength + 20% Intelligence.`)}</p>
         <p>${L("Velocidad", "Speed")}: <b>${S.aps.toFixed(2)}</b> ${L("ataques/s", "attacks/s")} <span class="muted">(+${Math.round(S.asPct)}%)</span> · ${L("Por segundo", "Per second")}: <b>${fmt(S.basic * S.aps)}</b> <span class="pend">${L("estimado", "estimate")}</span></p>
-        ${S.crit ? `<p>${L("Crítico", "Crit")}: <b>${Math.round(S.crit)}%</b> · ${L("golpe crítico", "crit hit")} <b>${fmt(CALC.critMult === 2.5 ? critB : critA)}</b> <span class="pend" title="${esc(F.critico ? F.critico.texto : "")}">${L("la wiki no es clara", "wiki unclear")}</span></p>` : ""}
+        ${S.crit ? `<p>${L("Crítico", "Crit")}: <b>${Math.round(S.crit)}%</b> · ${L("golpe crítico", "crit hit")} <b>${fmt(CALC.critMult === 2.5 ? critB : critA)}</b>${isFinite(S.critCap) ? ` <span class="muted">${L(`(su crítico tiene tope de ${Math.round(S.critCap * 100)}% de daño extra)`, `(crit capped at ${Math.round(S.critCap * 100)}% bonus)`)}</span>` : ""} <span class="pend" title="${esc(F.critico ? F.critico.texto : "")}">${L("la wiki no es clara", "wiki unclear")}</span></p>` : ""}
         <p class="burst">${L(`<b>Ráfaga:</b> ${S.burstN} básicos seguidos hacen <b>${fmt(S.basicHit * critFactor(S) * S.burstN)}</b> de daño en ${(S.burstN / S.aps).toFixed(1)} s`, `<b>Burst:</b> ${S.burstN} basics in a row deal <b>${fmt(S.basicHit * critFactor(S) * S.burstN)}</b> in ${(S.burstN / S.aps).toFixed(1)}s`)} <span class="muted">${L("(promedio contando el crítico, antes de protecciones; es lo que le metes a alguien aturdido)", "(average incl. crit, before protections)")}</span></p>
         ${S.shred ? `<p>${L(`Le quitas <b>${S.shred}%</b> de sus protecciones al rival con tus cargas: tus golpes le entran más.`, `You strip <b>${S.shred}%</b> of the enemy's protections.`)}</p>` : ""}
         ${S.onhit.length ? `<ul class="plain">${S.onhit.map(([id, v, h]) => `<li>${esc(iName(IBY[id]))}: +${fmt(v)} <span class="muted">${esc(h.texto || "")}</span></li>`).join("")}</ul>` : ""}
@@ -1443,7 +1445,8 @@ const GOALS = [
 ];
 let GOAL = null;
 const vsProt = S => { const eff = Math.max(0, RIVAL_PROT * (1 - S.shred / 100) * (1 - Math.min(100, S.penp) / 100) - S.pen); return 100 / (100 + eff); };
-const critFactor = S => 1 + Math.min(100, S.crit) / 100 * (CALC.critMult - 1 + S.critExtra);
+const critBonus = (S, mult) => Math.min(mult - 1 + S.critExtra, S.critCap);
+const critFactor = S => 1 + Math.min(100, S.crit) / 100 * critBonus(S, CALC.critMult);
 function goalParts(g, items, st, goal) {
   const S = calcStats(g, items, st, { lvl: 20, rank: 5, stacks: true, fight: false, actAll: goal !== "as", forceInt: goal === "gojo" }), m = vsProt(S);
   const hit = S.basicHit * critFactor(S) * m;

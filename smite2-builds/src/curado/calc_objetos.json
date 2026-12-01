@@ -1,5 +1,5 @@
 {
- "_como_editar": "Lo que la calculadora no puede sacar de los stats fijos del catálogo. 'cargas': lo que suma un objeto con sus cargas al máximo (cada objeto se puede poner con o sin cargas en la calculadora y en el creador; 'reduce_prot_rival' = % de protecciones que le quita al rival). 'en_pelea': efectos que solo cuentan peleando o según tu vida (casilla «en pelea»). 'conversiones': stats que dependen de otros (Rod of Tahuti, Book of Thoth…). 'pct_todo': objetos que suman un % de todos los stats de tus objetos. 'al_pegar': daño extra de los ataques básicos que no es un stat. Claves de stat: str, int, ad (daño de ataque), as (% vel. de ataque), crit, ls (% robo de vida), hp, mana, pf/pm (protección física/mágica), pen (penetración plana). 'dano_critico': objetos que suben el daño de los críticos (pct). 'activos': lo que da la activa de un objeto mientras dura (suma, por_nivel, pct de str/int, escudo, int_a_str, reduce_prot_rival, ataques = cuántos básicos dura). 'evolucion': cómo se consiguen las cargas de los objetos que evolucionan (pasos del texto del juego y un consejo deducido para Joust).",
+ "_como_editar": "Lo que la calculadora no puede sacar de los stats fijos del catálogo. 'cargas': lo que suma un objeto con sus cargas al máximo (cada objeto se puede poner con o sin cargas en la calculadora y en el creador; 'reduce_prot_rival' = % de protecciones que le quita al rival). 'en_pelea': efectos que solo cuentan peleando o según tu vida (casilla «en pelea»). 'conversiones': stats que dependen de otros (Rod of Tahuti, Book of Thoth…). 'pct_todo': objetos que suman un % de todos los stats de tus objetos. 'al_pegar': daño extra de los ataques básicos que no es un stat. Claves de stat: str, int, ad (daño de ataque), as (% vel. de ataque), crit, ls (% robo de vida), hp, mana, pf/pm (protección física/mágica), pen (penetración plana). 'dano_critico': objetos que suben el daño de los críticos (pct). 'activos': lo que da la activa de un objeto mientras dura (suma, por_nivel, pct de str/int, escudo, int_a_str, reduce_prot_rival, ataques = cuántos básicos dura). 'evolucion': cómo se consiguen las cargas de los objetos que evolucionan (pasos del texto del juego y un consejo deducido para Joust). 'tope_critico': dioses cuyo crítico tiene un máximo de daño extra (bono_max en %).",
  "cargas": [
   {
    "suma": {
@@ -532,6 +532,16 @@
    "fuente": "Descripción del objeto en el catálogo del OB48 (https://smite2.live/items)",
    "pendiente_verificar": false,
    "consejo_es_deduccion": true
+  }
+ ],
+ "tope_critico": [
+  {
+   "dios": "heimdallr",
+   "bono_max": 50,
+   "texto": "Sus críticos hacen como máximo 50% de daño extra.",
+   "parche_verificado": "OB49",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49",
+   "pendiente_verificar": false
   }
  ]
 }
