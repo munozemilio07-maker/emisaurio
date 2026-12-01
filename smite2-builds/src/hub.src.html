@@ -184,6 +184,12 @@ body.noscroll { overflow: hidden; }
 .stk.on .ic { opacity: 1; border-color: var(--gold); } .stk.on small { color: var(--gold); }
 .stkmini { display: block; width: calc(100% - 8px); margin: 0 4px 6px; padding: 3px 2px; font: inherit; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; background: var(--void); color: var(--muted); border: 1px dashed var(--line); cursor: pointer; }
 .stkmini.on { color: var(--gold); border: 1px solid var(--gold-deep); background: rgba(232,190,110,.08); }
+.duel { border: 1px solid var(--gold-deep); padding: 14px; background: rgba(232,190,110,.04); display: grid; gap: 10px; }
+.duel-build { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .duel-build .muted { margin-left: 8px; font-size: 13px; }
+.duel-v { font-size: 18px; color: var(--gold); margin: 0; }
+.duel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.duel-side { padding: 10px 12px; background: var(--stone); border: 1px solid var(--line); } .duel-side p { margin: 4px 0; }
+.duel-pick .picker-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .duel-pick .inp { flex: 1; min-width: 200px; }
 .calc-build { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
 .goal-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .goal { display: grid; gap: 4px; text-align: left; padding: 12px 14px; background: var(--stone); border: 1px solid var(--line); color: var(--ink); font: inherit; cursor: pointer; }
@@ -1226,6 +1232,7 @@ CALC.off = STK_OFF;
 const ACT_ON = new Set(); try { for (const id of JSON.parse(localStorage.getItem("acton") || "[]")) ACT_ON.add(id); } catch (e) {}
 const saveAct = () => { try { localStorage.setItem("acton", JSON.stringify([...ACT_ON])); } catch (e) {} };
 CALC.act = ACT_ON;
+try { const rv = localStorage.getItem("rival"); if (rv) CALC.rival = rv; } catch (e) {}
 const TAGMAP = { PhysicalPower: "str", MagicalPower: "int", InhandPower: "ad", AttackSpeedPercent: "as", CritChance: "crit", EchoItem: "echo", LifeStealPercent: "ls", MaxHealth: "hp", MaxMana: "mana",
   PhysicalProtection: "pf", PhysicalProtectionItem: "pf", MagicalProtection: "pm", MagicalProtectionItem: "pm", Plating: "plating", Dampening: "damp", MagicalPenetrationFlat: "pen", MagicalPenetrationPercent: "penp", PhysicalPenetrationPercent: "penp", CooldownReductionPercent: "cdr" };
 // Con qué escala más el dios (para el desempate del stat adaptativo): Fuerza salvo que sus habilidades escalen más con Inteligencia.
@@ -1342,6 +1349,7 @@ function calcHTML(g, r) {
     ${actHTML(items.concat(st ? [st] : []))}
     <div id="calcOut" class="calc">
     ${S.partial ? `<p class="rule">${L("Los stats base de este dios en la fuente están incompletos: los números de vida, protección y básico pueden salir mal.", "This god's base stats are incomplete in the source.")}</p>` : ""}
+    ${duelHTML(g, S)}
     <div class="facts calc-facts">
       <div><span class="v">${fmt(S.str)}</span><span class="l">${L("Fuerza", "Strength")}</span></div>
       <div><span class="v">${fmt(S.int)}</span><span class="l">${L("Inteligencia", "Intelligence")}</span></div>
@@ -1403,6 +1411,49 @@ function evolHTML(id, compact) {
     <ol>${e.pasos.map(x => `<li>${esc(x)}</li>`).join("")}</ol>${e.consejo ? `<p><b>${L("En Joust", "In Joust")}:</b> ${esc(e.consejo)} <span class="pend">${L("consejo", "tip")}</span></p>` : ""}</div>`;
 }
 const iMiniIc = it => `<span ${icAttr(it)}></span>`;
+// ---------- ¿Lo mato? ----------
+// Cuánto le hace A a B con su build: básicos, combo y combo + básicos, después de protecciones, penetración, blindaje y amortiguación.
+function rivalBuild(rg) {
+  const rr = Object.values(rg.roles)[0];
+  if (!rr || rr.nodata || !rr.b[rr.meta]) return null;
+  return { items: rr.b[rr.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6), st: rr.evo && IBY[rr.evo[0]] ? rr.evo[0] : "" };
+}
+function hitInfo(gA, SA, gB, SB) {
+  const eff = p => Math.max(0, p * (1 - (SA.shred || 0) / 100) * (1 - Math.min(100, SA.penp) / 100) - SA.pen);
+  const mit = phys => 100 / (100 + eff(phys ? SB.pf : SB.pm));
+  const basicPhys = SA.basicType ? SA.basicType === L("físico", "physical") : gA.dmg !== "M", ablPhys = gA.dmg !== "M";
+  const hit = SA.basicHit * critFactor(SA) * mit(basicPhys) * (1 - SB.plating / 100);
+  let combo = 0;
+  for (const a of ABILS.filter(a => a.dios === gA.s && /^[1-4]$/.test(a.ranura))) { const ls = abilityLines(a, SA, CALC.rank).filter(l => l.kind === "dmg" && !l.perTick); if (ls.length) combo += Math.max(...ls.map(l => l.total)); }
+  combo = combo * mit(ablPhys) * (1 - SB.damp / 100) + SA.afterAbility * mit(basicPhys) * (1 - SB.plating / 100);
+  const life = SB.hp + SB.shield;
+  const nBasic = hit > 0 ? Math.ceil(life / hit) : Infinity;
+  const nAfter = combo >= life ? 0 : (hit > 0 ? Math.ceil((life - combo) / hit) : Infinity);
+  return { hit, combo, life, nBasic, tBasic: nBasic / SA.aps, nAfter, tAfter: nAfter / SA.aps, comboPct: Math.min(100, 100 * combo / life) };
+}
+function duelHTML(g, S) {
+  const rg = bySlug(CALC.rival);
+  if (!rg) return "";
+  if (!SB[rg.s]) return `<p class="muted">${L("Faltan los stats base de ese dios.", "Missing base stats.")}</p>`;
+  const rb = rivalBuild(rg);
+  if (!rb) return `<div class="fblock duel"><p class="muted">${L(`${esc(N(rg))} todavía no tiene build de Joust con datos suficientes.`, `${esc(N(rg))} has no Joust build yet.`)}</p></div>`;
+  const SR = calcStats(rg, rb.items, rb.st, { lvl: CALC.lvl, rank: CALC.rank, stacks: true, fight: false });
+  const me = hitInfo(g, S, rg, SR), them = hitInfo(rg, SR, g, S);
+  const tt = x => isFinite(x) ? x.toFixed(1) + " s" : "—";
+  const myT = me.nAfter / S.aps, theirT = them.nAfter / SR.aps;
+  const verdict = !isFinite(myT) && !isFinite(theirT) ? "" : myT < theirT * 0.85 ? L("Le ganas el intercambio: lo matas antes de que te mate.", "You win the trade.") : theirT < myT * 0.85 ? L("Pierdes el intercambio: te mata antes. Juega de lejos o espera a tu equipo.", "You lose the trade.") : L("Parejo: gana quien conecte primero su combo o su control.", "Even: whoever lands first wins.");
+  const side = (who, A, X, gB) => `<div class="duel-side"><span class="eyebrow">${who}</span>
+      <p>${L("Combo", "Combo")}: <b>${fmt(X.combo)}</b> <span class="muted">(${Math.round(X.comboPct)}% ${L("de la vida", "of health")})</span></p>
+      <p>${X.nAfter === 0 ? `<b>${L("El combo solo lo mata.", "The combo alone kills.")}</b>` : L(`Después del combo faltan <b>${X.nAfter}</b> básicos (${tt(X.tAfter)}).`, `After the combo: <b>${X.nAfter}</b> basics (${tt(X.tAfter)}).`)}</p>
+      <p class="muted">${L(`Solo con básicos: ${X.nBasic} golpes de ${fmt(X.hit)} (${tt(X.tBasic)}).`, `Basics only: ${X.nBasic} hits of ${fmt(X.hit)} (${tt(X.tBasic)}).`)}</p></div>`;
+  return `<div class="fblock duel"><span class="eyebrow">${L("¿Lo mato?", "Can I kill them?")} · ${esc(N(g))} vs ${esc(N(rg))} · ${L("nivel", "level")} ${CALC.lvl}</span>
+    <div class="duel-build">${rb.items.concat(rb.st ? [rb.st] : []).map(id => `<span class="mb-it" title="${esc(iName(IBY[id]))}"><span ${icAttr(IBY[id])}></span></span>`).join("")}<span class="muted">${L(`Vida ${fmt(SR.hp)} · Prot. ${fmt(SR.pf)} / ${fmt(SR.pm)}`, `Health ${fmt(SR.hp)} · Prot. ${fmt(SR.pf)} / ${fmt(SR.pm)}`)}</span></div>
+    ${verdict ? `<p class="lead duel-v">${verdict}</p>` : ""}
+    <div class="duel-grid">${side(L("Tú a él", "You to them"), S, me, rg)}${side(L("Él a ti", "Them to you"), SR, them, g)}</div>
+    <p class="muted" style="font-size:13px">${L("Cuenta protecciones, penetración, blindaje, amortiguación, escudos de activas y el crítico promedio. No cuenta controles, curaciones, aspectos ni que fallen habilidades, y la fórmula de protecciones es supuesta. Su build es la más jugada en Joust, completa y con cargas al máximo (igual que la tuya), aunque estén en nivel bajo.", "Counts protections, penetration, plating, dampening, active shields and average crit. Not CC, healing or aspects.")} <span class="pend">${L("estimado", "estimate")}</span></p>
+  </div>`;
+}
+
 // Solo cambia los resultados, no los controles: así la barra de nivel se puede arrastrar.
 function calcRefresh() {
   const g = bldGod(), out = $("#calcOut"); if (!g || !out) return;
@@ -1428,6 +1479,10 @@ function renderCalc() {
         <button class="chip" type="button" data-view="creador">${L("Editar en el Creador", "Edit in Build maker")}</button>
       </div>
     </div>
+    <section class="panel duel-pick"><div class="sec-head"><span class="eyebrow">${L("¿Lo mato?", "Can I kill them?")}</span><h2>${L("Contra un rival de verdad", "Against a real enemy")}</h2>
+      <p>${L("Escoge al dios rival: le ponemos su build más jugada en Joust, al mismo nivel que tú, y te decimos cuántos golpes le metes y cuántos aguantas.", "Pick an enemy god: we give them their most played Joust build at your level.")}</p></div>
+      <div class="picker-row">${(() => { const rg = bySlug(CALC.rival); return rg ? `<button class="foe" type="button" data-slug="${rg.s}" data-go="god">${face(rg)}<span>${esc(N(rg))}</span></button><button class="chip" type="button" data-rivalclear="1">${L("Quitar", "Clear")}</button>` : ""; })()}
+        <input id="rivalQ" class="inp" type="search" list="godlist" placeholder="${L("Dios rival…", "Enemy god…")}" autocomplete="off" aria-label="${L("Dios rival", "Enemy god")}"></div></section>
     <section class="panel">${calcHTML(g, r)}</section>`;
 }
 
@@ -1852,6 +1907,7 @@ document.addEventListener("click", e => {
   if (t.closest("[data-bldclear]")) { BLD.items = []; BLD.slot = null; saveBld(); renderBuilder(); return; }
   const cg = t.closest("[data-calcgod]");
   if (cg) { const g0 = bySlug(cg.dataset.calcgod), r0 = g0 && g0.roles[cg.dataset.calcrole]; if (r0) { BLD.god = g0.s; BLD.role = cg.dataset.calcrole; BLD.items = r0.b[r0.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6); BLD.starter = ""; BLD.slot = null; saveBld(); setView("calculadora"); window.scrollTo(0, $(".views").offsetTop); } return; }
+  if (t.closest("[data-rivalclear]")) { CALC.rival = ""; try { localStorage.removeItem("rival"); } catch (err) {} const y = window.scrollY; renderCalc(); window.scrollTo(0, y); return; }
   const ac = t.closest("[data-act]");
   if (ac) { const id = ac.dataset.act; if (ACT_ON.has(id)) ACT_ON.delete(id); else ACT_ON.add(id); saveAct();
     const y = window.scrollY; if (view === "calculadora") renderCalc(); else renderBuilder(); window.scrollTo(0, y); return; }
@@ -1908,6 +1964,7 @@ document.addEventListener("change", e => {
   if (e.target.id === "calcRank") { CALC.rank = +e.target.value; calcRefresh(); }
   if (e.target.id === "calcFight") { CALC.fight = e.target.checked; calcRefresh(); }
   if (e.target.id === "calcCrit") { CALC.critMult = +e.target.value; calcRefresh(); }
+  if (e.target.id === "rivalQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { CALC.rival = g2.s; try { localStorage.setItem("rival", g2.s); } catch (err) {} const y = window.scrollY; renderCalc(); window.scrollTo(0, y); } }
   if (e.target.id === "calcGodQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { BLD.god = g2.s; BLD.role = ""; BLD.items = []; BLD.starter = ""; const r2 = Object.values(g2.roles)[0]; if (r2 && r2.b && r2.b[r2.meta]) BLD.items = r2.b[r2.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6); saveBld(); renderCalc(); } }
   if (e.target.id === "bldStarter") { BLD.starter = e.target.value; saveBld(); renderBuilder(); }
   if (e.target.id === "bldRole" || e.target.id === "calcRole") { BLD.role = e.target.value; BLD.items = []; if (view === "calculadora") { const r2 = bldRole(bldGod()); if (r2.b[r2.meta]) BLD.items = r2.b[r2.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6); } saveBld(); view === "calculadora" ? renderCalc() : renderBuilder(); }
