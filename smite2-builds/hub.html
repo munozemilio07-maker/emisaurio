@@ -203,6 +203,10 @@ body.noscroll { overflow: hidden; }
 .gold-pieces button { width: 100%; display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; text-align: left; padding: 4px 6px; background: none; border: 1px solid transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .gold-pieces button:hover { border-color: var(--line); } .gold-pieces small { color: var(--muted); font-size: 12px; min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; } .gold-pieces b { font-variant-numeric: tabular-nums; }
 .gold-pieces li.done button { opacity: .45; text-decoration: line-through; } .gold-pieces li.now button { border-color: var(--gold); background: rgba(232,190,110,.08); }
+.gtag { margin-top: 4px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; } .gtag b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.coin { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe9a6, #d4a52a 60%, #8a6414); box-shadow: 0 0 0 1px rgba(0,0,0,.4); flex: none; }
+.build li.gstart { font-size: 13.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; } .build li.gstart b { color: var(--gold); }
+.sgold { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; } .sgold b { color: var(--gold); }
 .gold-mini { margin: 6px 0 10px; border: 1px solid var(--line); background: var(--void); }
 .gold-mini summary { cursor: pointer; padding: 8px 10px; font-family: var(--font-head); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
 .gold-mini ol { list-style: none; margin: 0; padding: 0 10px 6px; display: grid; gap: 8px; }
@@ -589,6 +593,7 @@ let cur = null;          // { god, role }
 let foes = [];           // slugs
 try { foes = JSON.parse(localStorage.getItem("foes") || "[]").filter(s => G.some(g => g.s === s)).slice(0, 3); } catch (e) {}
 
+const goldTag = (cost, acc) => `<div class="gtag"><span class="coin" aria-hidden="true"></span>${L("Cuesta", "Costs")} <b>${fmt(cost)}</b> · ${L("llevas", "total")} <b>${fmt(acc)}</b></div>`;
 function itemRow(id, opts = {}) {
   const it = IT[id];
   if (!it) return "";
@@ -597,7 +602,8 @@ function itemRow(id, opts = {}) {
     <span class="ic spr-i" style="${pos(it.i, DATA.ic, DATA.ir)}" role="img" aria-label="${esc(it.e)}"></span>
     <div><div class="n">${esc(IN(it))}</div>${lang === "es" && it.n !== it.e ? `<div class="e">${esc(it.e)}</div>` : ""}
       ${opts.noDesc || !L(it.d, it.de) ? "" : `<div class="d">${esc(L(it.d, it.de))}</div>`}
-      ${opts.stats && it.s.length ? `<div class="s">${esc(L(it.s, it.se).join(" · "))}</div>` : ""}</div>
+      ${opts.stats && it.s.length ? `<div class="s">${esc(L(it.s, it.se).join(" · "))}</div>` : ""}
+      ${opts.gold ? goldTag(opts.gold[0], opts.gold[1]) : ""}</div>
     ${pk}</div>`;
 }
 
@@ -606,13 +612,13 @@ const STARTER_BASE = {};
 for (const x of (CURADO.items_catalogo || {}).items || []) if (x.tipo === "inicial") for (const c of x.componentes || []) STARTER_BASE[x.id] = c;
 const UPGRADED_STARTERS = ((CURADO.items_catalogo || {}).items || []).filter(x => x.tipo === "inicial" && STARTER_BASE[x.id]);
 const evoCost = up => { const a = IBY[up], b = IBY[STARTER_BASE[up]]; return a && b ? a.costo - b.costo : null; };
-function evoRow(r) {
+function evoRow(r, accBefore) {
   const it = r.evo && IBY[r.evo[0]]; if (!it) return "";
   const base = IBY[STARTER_BASE[it.id]], cost = evoCost(it.id), lvl = /Requires Level (\d+)/.exec(it.texto_en || "");
   return `<li class="evo"><div class="it" data-item="${it.id}" role="button" tabindex="0" title="${L("Ver ficha del objeto", "Open item page")}">
     <span class="ic spr-a" style="${posA(it.i)}" role="img" aria-label="${esc(it.nombre)}"></span>
     <div><div class="n">${esc(iName(it))}</div>${lang === "es" && it.nombre_es ? `<div class="e">${esc(it.nombre)}</div>` : ""}
-      <div class="d">${L(`Mejora de tu inicial${base ? ` (${esc(iName(base))})` : ""}${cost ? `: ${cost.toLocaleString("es-MX")} de oro` : ""}${lvl ? `, desde nivel ${lvl[1]}` : ""}. Este inicial (básico o mejorado) sale en el ${r.evo[1]}% de las partidas.`, `Upgrade of your starter${base ? ` (${esc(base.nombre)})` : ""}${cost ? `: ${cost} gold` : ""}${lvl ? `, from level ${lvl[1]}` : ""}. This starter (base or upgraded) shows up in ${r.evo[1]}% of games.`)}</div></div>
+      <div class="d">${L(`Mejora de tu inicial${base ? ` (${esc(iName(base))})` : ""}${cost ? `: ${cost.toLocaleString("es-MX")} de oro` : ""}${lvl ? `, desde nivel ${lvl[1]}` : ""}. Este inicial (básico o mejorado) sale en el ${r.evo[1]}% de las partidas.`, `Upgrade of your starter${base ? ` (${esc(base.nombre)})` : ""}${cost ? `: ${cost} gold` : ""}${lvl ? `, from level ${lvl[1]}` : ""}. This starter (base or upgraded) shows up in ${r.evo[1]}% of games.`)}</div>${accBefore != null && cost ? goldTag(cost, accBefore + cost) : ""}</div>
     <span class="pk sug">${L("objeto 7", "item 7")}</span></div></li>`;
 }
 
@@ -623,8 +629,10 @@ function buildHTML(kind, r) {
     return `<article class="build ${kind}"><header><h3>${t(KIND[kind].t)}</h3></header>
       <p class="na">${L(`No aplica: con lo que compran los jugadores, esta versión queda igual que la ${KIND[r.meta].t.toLowerCase()}.`, `Not applicable: with what players actually buy, this version ends up the same as the ${t(KIND[r.meta].t).toLowerCase()} one.`)}</p></article>`;
   }
-  const rows = b.map(([id, pick, flag]) => `<li>${itemRow(id, { pick, sug: flag === 2, stats: true })}</li>`).join("") + evoRow(r);
-  const evo = r.evo && IBY[r.evo[0]];
+  const evo = r.evo && IBY[r.evo[0]], base0 = evo && IBY[STARTER_BASE[evo.id]];
+  let acc = base0 ? base0.costo : 0;
+  const startRow = base0 ? `<li class="gstart"><span class="coin" aria-hidden="true"></span>${L(`Empiezas con ${esc(iName(base0))}: <b>${fmt(base0.costo)}</b>`, `Start with ${esc(iName(base0))}: <b>${fmt(base0.costo)}</b>`)}</li>` : "";
+  const rows = startRow + b.map(([id, pick, flag]) => { const c = IBY[id] ? IBY[id].costo : 0; acc += c; return `<li>${itemRow(id, { pick, sug: flag === 2, stats: true, gold: c ? [c, acc] : null })}</li>`; }).join("") + evoRow(r, acc);
   const txt = b.map(([id]) => L(`${IT[id].n} (${IT[id].e})`, IT[id].e)).concat(evo ? [L(`${iName(evo)} (${evo.nombre})`, evo.nombre)] : []).join(" > ");
   return `<article class="build ${kind}${isMeta ? " meta" : ""}">
     <header><h3>${t(KIND[kind].t)}${isMeta ? `<span class="crown">${t("La más jugada en Joust")}</span>` : ""}</h3>
@@ -1200,7 +1208,7 @@ function goldPlanHTML(g, r) {
   const total = steps.length ? steps[steps.length - 1].acc : 0;
   const rows = groups.map(gr => { const it = IBY[gr.item], end = gr.rows[gr.rows.length - 1][1], first = gr.rows[0][1];
     const title = first.starter ? L("Inicial", "Starter") + ": " + esc(iName(IBY[first.id])) : first.upgrade ? L("Mejorar el inicial", "Upgrade starter") + ": " + esc(iName(it)) : esc(iName(it));
-    return `<div class="gold-item${end.acc <= 0 ? "" : ""}"><div class="gold-h">${iMiniIcOf(gr.item)}<b>${title}</b><span class="gold-acc">${L("listo a los", "done at")} <b>${fmt(end.acc)}</b></span></div>
+    return `<div class="gold-item${end.acc <= 0 ? "" : ""}"><div class="gold-h">${iMiniIcOf(gr.item)}<b>${title}</b><span class="gold-acc">${L("cuesta", "costs")} <b>${fmt(gr.rows.reduce((n, x) => n + x.cost, 0))}</b> · ${L("llevas", "total")} <b>${fmt(end.acc)}</b></span></div>
       ${gr.rows.length > 1 ? `<ol class="gold-pieces">${gr.rows.map(([i, x]) => `<li class="${i < GOLD.paso ? "done" : i === GOLD.paso ? "now" : ""}"><button type="button" data-paso="${i}" title="${L("Marcar como comprado hasta aquí", "Mark bought up to here")}">${iMiniIcOf(x.id)}<span>${esc(iName(IBY[x.id]))}</span><b>${fmt(x.cost)}</b><small>${fmt(x.acc)}</small></button></li>`).join("")}</ol>`
         : `<ol class="gold-pieces"><li class="${gr.rows[0][0] < GOLD.paso ? "done" : gr.rows[0][0] === GOLD.paso ? "now" : ""}"><button type="button" data-paso="${gr.rows[0][0]}">${iMiniIcOf(first.id)}<span>${first.upgrade ? L("Pagar la mejora", "Pay the upgrade") : esc(iName(IBY[first.id]))}</span><b>${fmt(first.cost)}</b><small>${fmt(first.acc)}</small></button></li></ol>`}</div>`; }).join("");
   return `<section class="panel gold"><div class="sec-head"><span class="eyebrow">${L("Plan de oro", "Gold plan")}</span><h2>${L("Cuánto oro necesitas para cada paso", "Gold for each step")}</h2>
@@ -1218,7 +1226,7 @@ function goldMiniHTML(items, st, kind, role) {
   return `<details class="gold-mini"><summary>${L("Plan de oro", "Gold plan")} · ${fmt(steps[steps.length - 1].acc)} ${L("en total", "total")}</summary>
     <ol>${byItem.map(gr => { const end = gr.rows[gr.rows.length - 1], first = gr.rows[0];
       const name = first.starter ? L("Inicial", "Starter") + ": " + esc(iName(IBY[first.id])) : first.upgrade ? L("Mejorar inicial", "Upgrade starter") : esc(iName(IBY[gr.item]));
-      return `<li><div class="gm-h">${iMiniIcOf(gr.item)}<b>${name}</b><span>${L("listo a los", "done at")} <b>${fmt(end.acc)}</b></span></div>${gr.rows.length > 1 ? `<div class="gm-p">${gr.rows.map(x => `${esc(iName(IBY[x.id]))} <b>${fmt(x.cost)}</b>`).join(" → ")}</div>` : ""}</li>`; }).join("")}</ol>
+      return `<li><div class="gm-h">${iMiniIcOf(gr.item)}<b>${name}</b><span>${L("cuesta", "costs")} <b>${fmt(gr.rows.reduce((n, x) => n + x.cost, 0))}</b> · ${L("llevas", "total")} <b>${fmt(end.acc)}</b></span></div>${gr.rows.length > 1 ? `<div class="gm-p">${gr.rows.map(x => `${esc(iName(IBY[x.id]))} <b>${fmt(x.cost)}</b>`).join(" → ")}</div>` : ""}</li>`; }).join("")}</ol>
     <button class="chip" type="button" data-goldbuild="${kind}" data-goldrole="${role}">${L("Usarlo con mi oro en el Creador", "Use it with my gold in the Build maker")}</button></details>`;
 }
 function closeShop() { if (!BLD.open) return; BLD.open = false; BLD.slot = null; BLD.ghost = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); }
@@ -1232,9 +1240,10 @@ function renderBuilder() {
   const act = BLD.open ? bldActive() : -1, replacing = act >= 0 && act < BLD.items.length ? IBY[BLD.items[act]] : null;
   const sug = bldSuggest(g, r);
   const ghostFor = i => sug[i - BLD.items.length];
+  const st0 = bldStarter(r), b0 = st0 && IBY[STARTER_BASE[st0]], accs = []; { let a = b0 ? b0.costo : 0; for (const id of BLD.items) { a += IBY[id] ? IBY[id].costo : 0; accs.push(a); } }
   const slots = Array.from({ length: 6 }, (_, i) => {
     const it = IBY[BLD.items[i]], on = i === act ? " on" : "";
-    if (it) return `<div class="slotb full${on}${isEvo(it) ? " evo" : ""}"><button class="pick" type="button" data-bldslot="${i}" title="${L("Cambiar", "Change")} ${esc(it.nombre)}"><span ${icAttr(it)}></span><span class="nm">${esc(iName(it))}</span></button>${hasStacks(it.id) ? `<button class="stkmini${STK_OFF.has(it.id) ? "" : " on"}" type="button" data-stk="${it.id}" aria-pressed="${!STK_OFF.has(it.id)}" title="${esc((C_STACK[it.id] || C_HIT[it.id]).texto || "")}${C_EVOL[it.id] ? " — " + L("Cómo evolucionarlo", "How to evolve it") + ": " + esc(C_EVOL[it.id].pasos[0]) : ""}">${STK_OFF.has(it.id) ? L("sin cargas", "no stacks") : L("con cargas", "stacked")}</button>` : ""}${C_ACT[it.id] ? `<button class="stkmini act${ACT_ON.has(it.id) ? " on" : ""}" type="button" data-act="${it.id}" aria-pressed="${ACT_ON.has(it.id)}" title="${esc(C_ACT[it.id].texto)}">${ACT_ON.has(it.id) ? L("activa usada", "active used") : L("usar activa", "use active")}</button>` : ""}<button class="rm" type="button" data-bldrm="${i}" aria-label="${L("Quitar", "Remove")} ${esc(it.nombre)}">×</button></div>`;
+    if (it) return `<div class="slotb full${on}${isEvo(it) ? " evo" : ""}"><button class="pick" type="button" data-bldslot="${i}" title="${L("Cambiar", "Change")} ${esc(it.nombre)}"><span ${icAttr(it)}></span><span class="nm">${esc(iName(it))}</span><span class="sgold">${fmt(it.costo)} · <b>${fmt(accs[i])}</b></span></button>${hasStacks(it.id) ? `<button class="stkmini${STK_OFF.has(it.id) ? "" : " on"}" type="button" data-stk="${it.id}" aria-pressed="${!STK_OFF.has(it.id)}" title="${esc((C_STACK[it.id] || C_HIT[it.id]).texto || "")}${C_EVOL[it.id] ? " — " + L("Cómo evolucionarlo", "How to evolve it") + ": " + esc(C_EVOL[it.id].pasos[0]) : ""}">${STK_OFF.has(it.id) ? L("sin cargas", "no stacks") : L("con cargas", "stacked")}</button>` : ""}${C_ACT[it.id] ? `<button class="stkmini act${ACT_ON.has(it.id) ? " on" : ""}" type="button" data-act="${it.id}" aria-pressed="${ACT_ON.has(it.id)}" title="${esc(C_ACT[it.id].texto)}">${ACT_ON.has(it.id) ? L("activa usada", "active used") : L("usar activa", "use active")}</button>` : ""}<button class="rm" type="button" data-bldrm="${i}" aria-label="${L("Quitar", "Remove")} ${esc(it.nombre)}">×</button></div>`;
     const gh = ghostFor(i), gi = gh && IBY[gh.id];
     if (i === act) return `<div class="slotb on"><button class="pick" type="button" data-bldslot="${i}"><span class="ic"></span><span class="nm">${L("Eligiendo…", "Picking…")}</span></button></div>`;
     return gi ? `<div class="slotb ghost"><button class="pick" type="button" data-bldslot="${i}" data-ghost="${gi.id}" title="${L("Sugerido", "Suggested")}: ${esc(gi.nombre)}"><span class="ic spr-a" style="${posA(gi.i)}"></span><span class="nm">${esc(iName(gi))}</span><span class="tag">${L("sugerido", "suggested")}</span></button></div>`
