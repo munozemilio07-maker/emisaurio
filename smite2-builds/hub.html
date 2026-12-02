@@ -184,6 +184,14 @@ body.noscroll { overflow: hidden; }
 .stk.on .ic { opacity: 1; border-color: var(--gold); } .stk.on small { color: var(--gold); }
 .stkmini { display: block; width: calc(100% - 8px); margin: 0 4px 6px; padding: 3px 2px; font: inherit; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; background: var(--void); color: var(--muted); border: 1px dashed var(--line); cursor: pointer; }
 .stkmini.on { color: var(--gold); border: 1px solid var(--gold-deep); background: rgba(232,190,110,.08); }
+.cmp { display: grid; gap: 8px; }
+.cmp-t td.num, .cmp-steps td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cmp-t td.up { color: var(--ok); } .cmp-t td.down { color: var(--ember); } .cmp-t td small { opacity: .8; }
+.cmp-icons td { padding-top: 0; } .cmp-icons .gico { margin-right: 2px; }
+.cmp-steps td:nth-child(7) { border-left: 1px solid var(--gold-deep); padding-left: 10px; } .cmp-steps th:nth-child(7) { padding-left: 10px; }
+.cmp-steps { min-width: 760px; }
+.cmp-t { max-width: 820px; } .cmp-t th:nth-child(n+2), .cmp-t td:nth-child(n+2) { text-align: right; } .cmp-steps th:nth-child(n+3):not(:nth-child(7)) { text-align: right; }
+.cmp-pick select { padding: 8px 10px; background: var(--stone); color: var(--ink); border: 1px solid var(--line); font: inherit; min-width: 240px; max-width: 100%; }
 .duel { border: 1px solid var(--gold-deep); padding: 14px; background: rgba(232,190,110,.04); display: grid; gap: 10px; }
 .duel-build { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .duel-build .muted { margin-left: 8px; font-size: 13px; }
 .duel-v { font-size: 18px; color: var(--gold); margin: 0; }
@@ -1319,6 +1327,8 @@ const ACT_ON = new Set(); try { for (const id of JSON.parse(localStorage.getItem
 const saveAct = () => { try { localStorage.setItem("acton", JSON.stringify([...ACT_ON])); } catch (e) {} };
 CALC.act = ACT_ON;
 try { const rv = localStorage.getItem("rival"); if (rv) CALC.rival = rv; } catch (e) {}
+CALC.cmp = ""; let CMP_SAVED = null;
+try { const cs = JSON.parse(localStorage.getItem("cmpSaved") || "null"); if (cs && cs.god && Array.isArray(cs.items)) CMP_SAVED = cs; } catch (e) {}
 const TAGMAP = { PhysicalPower: "str", MagicalPower: "int", InhandPower: "ad", AttackSpeedPercent: "as", CritChance: "crit", EchoItem: "echo", LifeStealPercent: "ls", MaxHealth: "hp", MaxMana: "mana",
   PhysicalProtection: "pf", PhysicalProtectionItem: "pf", MagicalProtection: "pm", MagicalProtectionItem: "pm", Plating: "plating", Dampening: "damp", MagicalPenetrationFlat: "pen", MagicalPenetrationPercent: "penp", PhysicalPenetrationPercent: "penp", CooldownReductionPercent: "cdr" };
 // Con qué escala más el dios (para el desempate del stat adaptativo): Fuerza salvo que sus habilidades escalen más con Inteligencia.
@@ -1435,6 +1445,7 @@ function calcHTML(g, r) {
     ${actHTML(items.concat(st ? [st] : []))}
     <div id="calcOut" class="calc">
     ${S.partial ? `<p class="rule">${L("Los stats base de este dios en la fuente están incompletos: los números de vida, protección y básico pueden salir mal.", "This god's base stats are incomplete in the source.")}</p>` : ""}
+    ${cmpHTML(g, r, S)}
     ${duelHTML(g, S)}
     <div class="facts calc-facts">
       <div><span class="v">${fmt(S.str)}</span><span class="l">${L("Fuerza", "Strength")}</span></div>
@@ -1497,6 +1508,64 @@ function evolHTML(id, compact) {
     <ol>${e.pasos.map(x => `<li>${esc(x)}</li>`).join("")}</ol>${e.consejo ? `<p><b>${L("En Joust", "In Joust")}:</b> ${esc(e.consejo)} <span class="pend">${L("consejo", "tip")}</span></p>` : ""}</div>`;
 }
 const iMiniIc = it => `<span ${icAttr(it)}></span>`;
+// ---------- Comparar builds ----------
+// ¿La calculadora sabe qué hace la pasiva de este objeto? (si no tiene pasiva de daño, cuenta como sabido)
+const modeled = id => { const it = IBY[id]; if (!it) return true; if (C_STACK[id] || C_HIT[id] || C_CONV[id] || C_PCT[id] || C_FIGHT[id] || C_CRITX[id] || C_ACT[id]) return true;
+  const txt = (it.texto_en || "").replace(/Adaptive Stat:[^\n]*/g, "").trim(); return !txt || !/Damage|Attack|Ability Hit|Critical|Penetration|Protection/i.test(txt); };
+function cmpOptions(g, r) {
+  const out = [];
+  for (const k of ["off", "hyb", "def"]) if (r.b && r.b[k]) out.push([k, L("Joust: ", "Joust: ") + t(KIND[k].t).toLowerCase() + (r.meta === k ? L(" (la más jugada)", " (most played)") : "")]);
+  for (const x of GOALS) if (x.id !== "gojo" || godMain(g) === "int") out.push(["goal:" + x.id, L("Meta: ", "Goal: ") + L(x.es, x.en)]);
+  if (CMP_SAVED && CMP_SAVED.god === g.s) out.push(["saved", L("La que guardé", "My saved build") + ` (${CMP_SAVED.items.map(id => IBY[id] ? iName(IBY[id]) : "").filter(Boolean).slice(0, 2).join(", ")}…)`]);
+  return out;
+}
+function cmpItems(g, r, key) {
+  if (!key) return null;
+  if (key === "saved") return CMP_SAVED && CMP_SAVED.god === g.s ? CMP_SAVED.items.filter(id => IBY[id]) : null;
+  if (key.startsWith("goal:")) return SB[g.s] ? goalBuild(g, r, key.slice(5)).items : null;
+  const b = r.b && r.b[key]; return b ? b.map(x => x[0]).filter(id => IBY[id]).slice(0, 6) : null;
+}
+// Números de una build al nivel de la calculadora (antes de protecciones del rival).
+function buildNums(g, items, st) {
+  const S = calcStats(g, items, st, CALC), hit = S.basicHit * critFactor(S);
+  let combo = 0;
+  for (const a of ABILS.filter(a => a.dios === g.s && /^[1-4]$/.test(a.ranura))) { const ls = abilityLines(a, S, CALC.rank).filter(l => l.kind === "dmg" && !l.perTick); if (ls.length) combo += Math.max(...ls.map(l => l.total)); }
+  combo += S.afterAbility;
+  const ehp = S.shield + S.hp * ((100 + S.pf) / 100 / (1 - S.plating / 200) + (100 + S.pm) / 100 / (1 - S.damp / 200)) / 2;
+  const base = st && IBY[STARTER_BASE[st]], cost = items.reduce((n, id) => n + (IBY[id] ? IBY[id].costo : 0), 0) + (st && IBY[st] ? IBY[st].costo : 0);
+  return { S, hit, dps: hit * S.aps, combo, ehp, cost, base };
+}
+function cmpHTML(g, r, SA) {
+  const itemsB = cmpItems(g, r, CALC.cmp);
+  if (!CALC.cmp) return "";
+  if (!itemsB || !itemsB.length) return `<div class="fblock cmp"><p class="muted">${L("No hay datos para esa build.", "No data for that build.")}</p></div>`;
+  const st = bldStarter(r), A = buildNums(g, BLD.items, st), B = buildNums(g, itemsB, st);
+  const label = (cmpOptions(g, r).find(x => x[0] === CALC.cmp) || ["", ""])[1];
+  const rows = [
+    [L("Fuerza", "Strength"), A.S.str, B.S.str], [L("Inteligencia", "Intelligence"), A.S.int, B.S.int],
+    [L("Básico promedio (con crítico)", "Avg basic (incl. crit)"), A.hit, B.hit], [L("Ataques por segundo", "Attacks/s"), A.S.aps, B.S.aps, 2],
+    [L("Daño por segundo con básicos", "Basic DPS"), A.dps, B.dps], [L("Combo de habilidades", "Ability combo"), A.combo, B.combo],
+    [L("Vida", "Health"), A.S.hp, B.S.hp], [L("Prot. física", "Phys. prot."), A.S.pf, B.S.pf], [L("Prot. mágica", "Mag. prot."), A.S.pm, B.S.pm],
+    [L("Vida efectiva", "Effective health"), A.ehp, B.ehp], [L("Costo total", "Total cost"), A.cost, B.cost, 0, true]];
+  const cell = (v, dec) => dec ? v.toFixed(dec) : fmt(v);
+  const diff = (a, b, dec, lowerBetter) => { const d = b - a; if (Math.abs(d) < (dec ? 0.005 : 0.5)) return `<td class="muted">=</td>`; const pct = a ? Math.round(100 * d / a) : 0, good = lowerBetter ? d < 0 : d > 0; return `<td class="${good ? "up" : "down"}">${d > 0 ? "+" : "−"}${cell(Math.abs(d), dec)}${pct ? ` <small>(${d > 0 ? "+" : "−"}${Math.abs(pct)}%)</small>` : ""}</td>`; };
+  // daño por compra: después de cada objeto, con el oro gastado hasta ahí
+  const steps = (items, N) => { const out = []; let gold = N.base ? N.base.costo : 0; for (let k = 1; k <= items.length; k++) { gold += IBY[items[k - 1]] ? IBY[items[k - 1]].costo : 0; const n = buildNums(g, items.slice(0, k), st); out.push({ k, id: items[k - 1], gold, combo: n.combo, dps: n.dps, ehp: n.ehp }); } return out; };
+  const sa = steps(BLD.items, A), sb = steps(itemsB, B);
+  const stepRow = (x) => x ? `<td>${iMiniIcOf(x.id)} ${esc(iName(IBY[x.id]))}</td><td class="num">${fmt(x.gold)}</td><td class="num">${fmt(x.combo)}</td><td class="num">${fmt(x.dps)}</td><td class="num">${fmt(x.ehp)}</td>` : `<td colspan="5"></td>`;
+  return `<div class="fblock cmp"><span class="eyebrow">${L("Comparar", "Compare")} · ${L("nivel", "level")} ${CALC.lvl}</span>
+    <div class="tw"><table class="calc-t cmp-t"><thead><tr><th></th><th>${L("Tu build", "Your build")}</th><th>${esc(label)}</th><th>${L("Diferencia", "Difference")}</th></tr>
+      <tr class="cmp-icons"><td></td><td>${BLD.items.map(id => iMiniIcOf(id)).join("")}</td><td>${itemsB.map(id => iMiniIcOf(id)).join("")}</td><td></td></tr></thead>
+      <tbody>${rows.map(([n, a, b, dec, lb]) => `<tr><td>${n}</td><td class="num">${cell(a, dec)}</td><td class="num">${cell(b, dec)}</td>${diff(a, b, dec, lb)}</tr>`).join("")}</tbody></table></div>
+    ${(() => { const un = [...new Set(BLD.items.concat(itemsB))].filter(id => !modeled(id)); return un.length ? `<p class="rule">${L("Ojo: la calculadora no cuenta las pasivas de", "Note: passives not counted for")} ${un.map(id => esc(iName(IBY[id]))).join(", ")}. ${L("Una build con muchas de esas pega más de lo que sale aquí.", "Builds relying on them hit harder than shown.")}</p>` : ""; })()}
+    <p class="muted" style="font-size:13px">${L("Diferencia = la otra menos la tuya. Verde es mejor para la otra build; rojo, mejor la tuya. Mismo nivel, mismo rango de habilidades, mismas cargas y activas que elegiste arriba, mismo inicial.", "Difference = other minus yours. Green favors the other build.")}</p>
+    <span class="eyebrow" style="margin-top:6px">${L("Cómo crece tu daño con cada compra", "How damage grows with each purchase")}</span>
+    <div class="tw"><table class="calc-t cmp-steps"><thead><tr><th>#</th><th>${L("Tu build", "Your build")}</th><th>${L("Oro", "Gold")}</th><th>Combo</th><th>${L("DPS", "DPS")}</th><th>${L("Vida ef.", "Eff. HP")}</th><th>${esc(label)}</th><th>${L("Oro", "Gold")}</th><th>Combo</th><th>${L("DPS", "DPS")}</th><th>${L("Vida ef.", "Eff. HP")}</th></tr></thead>
+      <tbody>${Array.from({ length: Math.max(sa.length, sb.length) }, (_, i) => `<tr><td>${i + 1}</td>${stepRow(sa[i])}${stepRow(sb[i])}</tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:13px">${L("Oro = lo que llevas gastado al terminar ese objeto (con tu inicial). Así ves cuál build pega más con el mismo oro a media partida.", "Gold = spent after finishing that item (incl. starter).")}</p>
+  </div>`;
+}
+
 // ---------- ¿Lo mato? ----------
 // Cuánto le hace A a B con su build: básicos, combo y combo + básicos, después de protecciones, penetración, blindaje y amortiguación.
 function rivalBuild(rg) {
@@ -1565,6 +1634,11 @@ function renderCalc() {
         <button class="chip" type="button" data-view="creador">${L("Editar en el Creador", "Edit in Build maker")}</button>
       </div>
     </div>
+    <section class="panel cmp-pick"><div class="sec-head"><span class="eyebrow">${L("Comparar", "Compare")}</span><h2>${L("Tu build contra otra", "Your build vs another")}</h2>
+      <p>${L("Escoge con qué comparar tu build. Abajo salen las dos lado a lado y cuánto daño ganas con cada compra.", "Pick a build to compare with.")}</p></div>
+      <div class="picker-row"><select id="cmpSel" aria-label="${L("Build para comparar", "Build to compare")}"><option value="">${L("— Sin comparar —", "— None —")}</option>${cmpOptions(g, r).map(([k, l]) => `<option value="${k}"${CALC.cmp === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
+        <button class="chip" type="button" data-cmpsave="1">${L("Guardar mi build para comparar", "Save my build to compare")}</button>
+        ${CALC.cmp ? `<button class="chip" type="button" data-cmpswap="1">${L("Usar la otra como mía", "Use the other as mine")}</button>` : ""}</div></section>
     <section class="panel duel-pick"><div class="sec-head"><span class="eyebrow">${L("¿Lo mato?", "Can I kill them?")}</span><h2>${L("Contra un rival de verdad", "Against a real enemy")}</h2>
       <p>${L("Escoge al dios rival: le ponemos su build más jugada en Joust, al mismo nivel que tú, y te decimos cuántos golpes le metes y cuántos aguantas.", "Pick an enemy god: we give them their most played Joust build at your level.")}</p></div>
       <div class="picker-row">${(() => { const rg = bySlug(CALC.rival); return rg ? `<button class="foe" type="button" data-slug="${rg.s}" data-go="god">${face(rg)}<span>${esc(N(rg))}</span></button><button class="chip" type="button" data-rivalclear="1">${L("Quitar", "Clear")}</button>` : ""; })()}
@@ -1993,6 +2067,8 @@ document.addEventListener("click", e => {
   if (t.closest("[data-bldclear]")) { BLD.items = []; BLD.slot = null; saveBld(); renderBuilder(); return; }
   const cg = t.closest("[data-calcgod]");
   if (cg) { const g0 = bySlug(cg.dataset.calcgod), r0 = g0 && g0.roles[cg.dataset.calcrole]; if (r0) { BLD.god = g0.s; BLD.role = cg.dataset.calcrole; BLD.items = r0.b[r0.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6); BLD.starter = ""; BLD.slot = null; saveBld(); setView("calculadora"); window.scrollTo(0, $(".views").offsetTop); } return; }
+  if (t.closest("[data-cmpsave]")) { CMP_SAVED = { god: BLD.god, items: BLD.items.slice() }; try { localStorage.setItem("cmpSaved", JSON.stringify(CMP_SAVED)); } catch (err) {} CALC.cmp = "saved"; const y = window.scrollY; renderCalc(); window.scrollTo(0, y); return; }
+  if (t.closest("[data-cmpswap]")) { const g0 = bldGod(), r0 = bldRole(g0), other = cmpItems(g0, r0, CALC.cmp); if (other) { CMP_SAVED = { god: BLD.god, items: BLD.items.slice() }; try { localStorage.setItem("cmpSaved", JSON.stringify(CMP_SAVED)); } catch (err) {} BLD.items = other.slice(0, 6); saveBld(); CALC.cmp = "saved"; } const y = window.scrollY; renderCalc(); window.scrollTo(0, y); return; }
   if (t.closest("[data-rivalclear]")) { CALC.rival = ""; try { localStorage.removeItem("rival"); } catch (err) {} const y = window.scrollY; renderCalc(); window.scrollTo(0, y); return; }
   const gb2 = t.closest("[data-goldbuild]");
   if (gb2 && cur) { const r0 = cur.god.roles[gb2.dataset.goldrole] || cur.god.roles[cur.role], b0 = r0 && r0.b[gb2.dataset.goldbuild];
@@ -2056,6 +2132,7 @@ document.addEventListener("change", e => {
   if (e.target.id === "calcRank") { CALC.rank = +e.target.value; calcRefresh(); }
   if (e.target.id === "calcFight") { CALC.fight = e.target.checked; calcRefresh(); }
   if (e.target.id === "calcCrit") { CALC.critMult = +e.target.value; calcRefresh(); }
+  if (e.target.id === "cmpSel") { CALC.cmp = e.target.value; const y = window.scrollY; renderCalc(); window.scrollTo(0, y); }
   if (e.target.id === "rivalQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { CALC.rival = g2.s; try { localStorage.setItem("rival", g2.s); } catch (err) {} const y = window.scrollY; renderCalc(); window.scrollTo(0, y); } }
   if (e.target.id === "calcGodQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { BLD.god = g2.s; BLD.role = ""; BLD.items = []; BLD.starter = ""; const r2 = Object.values(g2.roles)[0]; if (r2 && r2.b && r2.b[r2.meta]) BLD.items = r2.b[r2.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6); saveBld(); renderCalc(); } }
   if (e.target.id === "bldStarter") { BLD.starter = e.target.value; saveBld(); renderBuilder(); }
