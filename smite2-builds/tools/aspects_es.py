@@ -57,6 +57,7 @@ ASPECTS_ES = {
  "the Nightstalker": ("el Acechador Nocturno", "Sus bolas son 3 proyectiles de habilidad y gana daño de habilidades. Xbalanqué de habilidades."),
  "the Rakshasa King": ("el Rey Rakshasa", "Acumula Combo sin límite y lo gasta en habilidades mejoradas que le dan escudo."),
  "the Rotund Jotunn": ("el Jotunn Rollizo", "Cambia aturdimientos por sigilo, ralentización y daño extra."),
+ "Vigilance": ("la Vigilancia", "Su pasiva da protecciones en vez de Fuerza y daño de ataque; su básico son dos golpes cuerpo a cuerpo en área y un proyectil corto; Piercing Sight jala a los enemigos hacia ti; Gjallarhorn cura con el tiempo si lo cargas completo."),
  "the Rude Awakening": ("el Despertar Brusco", "El 1 empuja menos lejos; el 2 ya no enraíza pero pega más y se puede relanzar antes; el bostezo (3) hace daño en vez de mesmerizar y los enemigos golpeados vuelven a bostezar, dañando a los de alrededor."),
  "the Sickle": ("la Hoz", "Sus básicos ya no atraviesan: aplica heridas y las detona para daño extra. Izanami de habilidades."),
  "the Squall": ("la Borrasca", "Gana maná con kills, dispara 3 proyectiles y su tornado va pegado a él."),

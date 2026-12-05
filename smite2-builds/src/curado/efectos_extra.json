@@ -20,6 +20,33 @@
    "motivo": "La fuente todavía trae el costo del OB47; las notas del OB48 lo suben.",
    "parche_verificado": "OB48",
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48"
+  },
+  {
+   "dios": "heimdallr",
+   "nombre": "The Vigilant",
+   "campos": {
+    "datos": [
+     [
+      "Strength",
+      "5% Per Stack"
+     ],
+     [
+      "Attack Damage",
+      "5% Per Stack"
+     ],
+     [
+      "Max Buff Stacks",
+      "5"
+     ],
+     [
+      "Lingering Vision",
+      "6s"
+     ]
+    ]
+   },
+   "motivo": "Hotfix del 3 de diciembre: la Fuerza y el daño de ataque por cada dios enemigo a la vista suben de 3% a 5%. La fuente todavía muestra 3%.",
+   "parche_verificado": "OB49 (hotfix 3/12)",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49"
   }
  ],
  "agregar": [

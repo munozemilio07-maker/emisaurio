@@ -15,7 +15,10 @@
     "Sus críticos hacen como máximo 50% de daño extra.",
     "Su 1 revela enemigos; a los revelados, su pasiva les aplica el doble de Fuerza y daño de ataque extra (de 3% a 6%).",
     "Su 2 (cono) pega extra si lo cargas completo y ya no necesita línea de visión.",
-    "Su ulti tiene una cámara nueva."
+    "Su ulti tiene una cámara nueva.",
+    "Hotfix 3/12 (buff): su pasiva da 5% de Fuerza y daño de ataque por cada dios enemigo a la vista (antes 3%); daño de ataque base de 39 a 43 y por nivel de 2.76 a 2.954.",
+    "Hotfixes 2 y 3/12: arreglos al Bifrost (ya no se puede usar habilidades ni reliquias adentro, su enfriamiento sigue tras morir, no bloquea habilidades), a Gjallarhorn y a su ulti, que ahora sí es inmune a Cripple.",
+    "Su aspecto, la Vigilancia, salió el 4 de diciembre: su pasiva da protecciones en vez de Fuerza, su básico son dos golpes cuerpo a cuerpo y un proyectil corto, Piercing Sight jala enemigos y Gjallarhorn cura si lo cargas completo."
    ],
    "efecto": "Todavía casi no hay partidas de Joust con él: sus builds y su tier aparecen cuando haya suficientes.",
    "aplica_joust": true,
@@ -33,7 +36,8 @@
     "Groggy Strike: daño de 100–320 + 50% de Inteligencia a 120–380 + 60%.",
     "Sleepy: las pasivas y auras de sus objetos ya siguen funcionando al despertar; dormido ya no se queda con el agro de la torre.",
     "Mighty Yawn: ya ralentiza a los que despiertan antes de tiempo.",
-    "Con aspecto: la explosión de Mighty Yawn sube de 80–200 + 60% a 100–260 + 75% de Inteligencia (cada golpe repetido al mismo enemigo hace 30%), y ya le pega a los que están en el aire por su Epic Uppercut."
+    "Con aspecto: la explosión de Mighty Yawn sube de 80–200 + 60% a 100–260 + 75% de Inteligencia (cada golpe repetido al mismo enemigo hace 30%), y ya le pega a los que están en el aire por su Epic Uppercut.",
+    "Hotfix 2/12: arreglado un problema de su aspecto con el pasto de sigilo."
    ],
    "efecto": "Su aspecto era lo peor de su kit en Joust (34% de victorias en 273 partidas); este buff va directo ahí.",
    "aplica_joust": true,
@@ -81,7 +85,8 @@
    "titulo": "Nox: buff",
    "cambios": [
     "Shadow Lock: vuelve a pegar al aplicarse (5 pulsos en vez de 4).",
-    "Siphon Darkness: escalado de Inteligencia de 100% a 110%."
+    "Siphon Darkness: escalado de Inteligencia de 100% a 110%.",
+    "Hotfix 2/12: arreglaron un truco (Shake and Bake) que ya no se puede hacer."
    ],
    "efecto": "Le regresan parte del daño que le quitaron en el OB48.",
    "aplica_joust": true,
@@ -489,7 +494,8 @@
    "titulo": "Mercury's Talaria: cambio",
    "cambios": [
     "El daño extra de habilidades normales sube de 8% a 10%, y el de habilidades de movimiento de 10% a 20%.",
-    "Ahora solo se activa (y gasta la energía) cuando la habilidad le pega a un dios enemigo."
+    "Ahora solo se activa (y gasta la energía) cuando la habilidad le pega a un dios enemigo.",
+    "Hotfix 2/12: Mercurio y Mercury's Talaria estuvieron desactivados unos días y ya se pueden usar otra vez."
    ],
    "efecto": "",
    "aplica_joust": true,
@@ -702,5 +708,6 @@
    "fuente": "Deducción propia a partir de las notas del OB49 (https://wiki.smite2.com/w/SMITE_2_Open_Beta_49), el catálogo de objetos del OB49 y las partidas de Joust del OB47 y OB48 en Smite2.live",
    "pendiente_verificar": true
   }
- ]
+ ],
+ "fecha_hotfix": "2026-12-03"
 }

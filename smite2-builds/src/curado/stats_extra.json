@@ -1,0 +1,18 @@
+{
+ "_como_editar": "Correcciones a stats_base.json que la fuente todavía no trae (stats_base se regenera con tools/gen_stats.py). 'suma_base' se suma al nivel 1 y 'por_nivel' reemplaza el crecimiento por nivel.",
+ "ajustes": [
+  {
+   "dios": "heimdallr",
+   "suma_base": {
+    "dano_ataque": 4
+   },
+   "por_nivel": {
+    "dano_ataque": 2.954
+   },
+   "motivo": "Hotfix del 3 de diciembre: daño de ataque base de 39 a 43 y por nivel de 2.76 a 2.954. Smite2.live todavía muestra los valores de antes.",
+   "parche_verificado": "OB49 (hotfix 3/12)",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_49",
+   "pendiente_verificar": true
+  }
+ ]
+}

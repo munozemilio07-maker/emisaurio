@@ -1313,6 +1313,10 @@ function renderBuilder() {
 
 // ---------- Calculadora (stats_base.json + calc_objetos.json) ----------
 const SB = ((CURADO.stats_base || {}).dioses) || {};
+// Correcciones a mano (stats_extra.json): hotfixes que la fuente todavía no trae.
+for (const aj of ((CURADO.stats_extra || {}).ajustes) || []) { const d = SB[aj.dios]; if (!d) continue;
+  for (const [k, v] of Object.entries(aj.suma_base || {})) d.base[k] = (d.base[k] || 0) + v;
+  for (const [k, v] of Object.entries(aj.por_nivel || {})) d.por_nivel[k] = v; }
 const CO = CURADO.calc_objetos || {};
 const byItem = arr => Object.fromEntries((arr || []).map(x => [x.item, x]));
 const C_EVOL = byItem(CO.evolucion), C_ACT = byItem(CO.activos), C_CRITX = byItem(CO.dano_critico), C_STACK = byItem(CO.cargas), C_FIGHT = byItem(CO.en_pelea), C_CONV = byItem(CO.conversiones), C_PCT = byItem(CO.pct_todo), C_HIT = byItem(CO.al_pegar);
