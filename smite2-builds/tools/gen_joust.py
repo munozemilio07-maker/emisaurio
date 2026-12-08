@@ -139,6 +139,17 @@ STATS_PATCHES=('ob47','ob48','ob49')  # parches de las partidas usadas; cambiar 
 STATS_LABEL='OB47 al OB49'
 GAME_PATCH='OB49'
 G0={g['key']:g for g in json.load(open('gods.json'))}
+# Tier y % de la descarga anterior (para las flechas de «subió / bajó»).
+# Por defecto, el data.json que está publicado; PREV_DATA=<ruta> para comparar contra otra descarga.
+PREV_FILE=os.environ.get('PREV_DATA') or os.path.join(OUT,'src','data.json')
+try:
+    _pd=json.load(open(PREV_FILE)); PREV={g['s']:(g.get('tier'),g.get('wr'),g.get('tn')) for g in _pd['gods']}; PREV_DATE=_pd.get('fecha','')
+except Exception: PREV={}; PREV_DATE=''
+def per_patch(allm):
+    out={}
+    for m in allm:
+        if m['patch'] in STATS_PATCHES: o=out.setdefault(m['patch'],[0,0]); o[0]+=1; o[1]+=m['w']
+    return out
 gods=[]
 for key,g in G0.items():
     fn=f'joust/{key}.json'
@@ -162,7 +173,7 @@ for key,g in G0.items():
         if 'lockdown' in tags or 'crowd control' in tags: tr.append('cc')
         if prof=='tank': tr.append('tank')
         slug=re.sub(r'[^a-z0-9]+','-',g['name'].lower()).strip('-')
-        gods.append(dict(k=key,s=slug,n=GODS_ES.get(g['name'],g['name']),e=g['name'],p=PAN_ES.get(g['pan'],g['pan']),pe=g['pan'],dmg='M' if 'magical' in tags else 'P',tr=tr,cls=cls,tier='?',wr=None,tn=len(ms),nuevo=True,roles={'all':role}))
+        gods.append(dict(k=key,s=slug,n=GODS_ES.get(g['name'],g['name']),e=g['name'],p=PAN_ES.get(g['pan'],g['pan']),pe=g['pan'],dmg='M' if 'magical' in tags else 'P',tr=tr,cls=cls,tier='?',wr=None,tn=len(ms),nuevo=True,pp=per_patch(allm),prev=PREV.get(slug),roles={'all':role}))
         continue
     def asp_of(m):
         sl=ID2SL.get((m['ids'].split('|')+['']*4)[3]); return sl if sl and sl.startswith('aspect') else None
@@ -192,7 +203,7 @@ for key,g in G0.items():
     if top['prof']=='aa': tr.append('aa')
     if 'burst damage' in tags or 'stealth' in tags: tr.append('burst')
     slug=re.sub(r'[^a-z0-9]+','-',{'Daji':'Da Ji'}.get(g['name'],g['name']).lower()).strip('-')
-    gods.append(dict(k=key,s=slug,n=GODS_ES.get(g['name'],g['name']),e=g['name'],p=PAN_ES.get(g['pan'],g['pan']),pe=g['pan'],dmg='M' if 'magical' in tags else 'P',tr=tr,cls=CLASS_OF.get(g['name'],'Mago'),tier=tier,wr=round(100*W/N),tn=N,tnp=sum(1 for m in ms if m['patch']==GAME_PATCH.lower()),roles=roles))
+    gods.append(dict(k=key,s=slug,n=GODS_ES.get(g['name'],g['name']),e=g['name'],p=PAN_ES.get(g['pan'],g['pan']),pe=g['pan'],dmg='M' if 'magical' in tags else 'P',tr=tr,cls=CLASS_OF.get(g['name'],'Mago'),tier=tier,wr=round(100*W/N),tn=N,tnp=sum(1 for m in ms if m['patch']==GAME_PATCH.lower()),pp=per_patch(allm),prev=PREV.get(slug),roles=roles))
 gods.sort(key=lambda g:g['e'])
 # sprites
 os.makedirs(OUT+'/img',exist_ok=True); os.makedirs(OUT+'/cards',exist_ok=True); os.makedirs('img/item',exist_ok=True)
@@ -272,7 +283,8 @@ def duo_stats():
     slug={g['k']:g['s'] for g in gods}
     return [[slug[a],slug[b],n,w,len(pp)] for (a,b),(n,w,pp) in sorted(tot.items()) if n>=5 and a in slug and b in slug]
 DUOS=duo_stats(); print('duplas con 5+ partidas:',len(DUOS))
-data=dict(patch=STATS_LABEL,duos=DUOS,item_tiers=ITEM_TIERS,parche_juego=GAME_PATCH,mode='joust',gc=GC,gr=sheet.height//S,ic=IC,ir=sh.height//T,items=I,gods=gods)
+import datetime
+data=dict(patch=STATS_LABEL,fecha=os.environ.get('DATA_FECHA') or datetime.date.today().isoformat(),fecha_prev=PREV_DATE,duos=DUOS,item_tiers=ITEM_TIERS,parche_juego=GAME_PATCH,mode='joust',gc=GC,gr=sheet.height//S,ic=IC,ir=sh.height//T,items=I,gods=gods)
 json.dump(data,open('data.json','w'),ensure_ascii=False,separators=(',',':'))
 print(len(gods),'dioses',len(ids),'items')
 

@@ -270,6 +270,16 @@ body.noscroll { overflow: hidden; }
 .gsteps li > :nth-child(2) { min-width: 0; justify-self: start; max-width: 100%; }
 .gsteps .muted { font-size: 13px; text-align: right; white-space: nowrap; }
 .gstep { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--gold-deep); color: var(--gold); font-size: 13px; }
+.pp { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pp-c { font-size: 13px; padding: 3px 8px; border: 1px solid var(--line); background: var(--void); font-variant-numeric: tabular-nums; }
+.pp-c b { font-family: var(--font-head); font-size: 11px; letter-spacing: .08em; color: var(--gold); margin-right: 2px; } .pp-c small { color: var(--muted); }
+.pp-c.few { opacity: .7; border-style: dashed; }
+.pp .up, .func-t .up, .tmove.up, .tier i.up { color: var(--ok); } .pp .down, .func-t .down, .tmove.down, .tier i.down { color: var(--ember); }
+.pp-wrap { display: grid; gap: 2px; margin: 8px 0; }
+.tmove { font-size: .5em; vertical-align: super; margin-left: 4px; }
+.tier i { font-style: normal; font-size: 9px; margin-left: 2px; }
+.func-t td.num { text-align: right; font-variant-numeric: tabular-nums; } .func-t small { color: var(--muted); }
+.func-t .verd.ok { color: var(--ok); } .func-t .verd.rev { color: var(--ember); } .func-t .verd.na { color: var(--muted); }
 .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
 .meta-card { display: grid; gap: 8px; align-content: start; padding: 14px; background: var(--stone); border: 1px solid var(--line); }
 .meta-card:first-child { border-color: var(--gold); box-shadow: 0 0 26px rgba(232,190,110,.12); }
@@ -2045,6 +2055,7 @@ function renderMeta() {
       <div class="meta-top"><span class="meta-rank">${i + 1}</span><button class="foe" type="button" data-slug="${g.s}" data-go="god">${face(g)}<span>${esc(N(g))}</span></button>
         <span class="meta-score"><b>${m.score.toFixed(1)}</b><small>${L("pronóstico", "forecast")}</small></span></div>
       <p class="muted">${L(`Tier ${g.tier || "?"}, ${g.wr}% de victorias en ${m.n} partidas (${g.tnp || 0} del ${esc(NOV.parche || "")}).`, `Tier ${g.tier || "?"}, ${g.wr}% wins in ${m.n} games (${g.tnp || 0} from ${esc(NOV.parche || "")}).`)}${m.n < 100 ? ` <span class="pend">${L("pocas partidas", "few games")}</span>` : ""}</p>
+      ${ppChips(g)}
       ${m.why.length ? `<ul class="meta-why">${m.why.map(w => `<li class="${w.v > 0 ? "up" : "down"}"><b>${w.v > 0 ? "▲ +" : "▼ "}${w.v.toFixed(1)}</b> ${esc(w.t)}</li>`).join("")}</ul>` : `<p class="muted">${L("El parche no lo tocó: se queda donde estaba.", "Untouched by the patch.")}</p>`}
       ${b.length ? `<div class="meta-build">${b.map(id => `<span class="mb-it${chg.has(id) ? " chg" : ""}" title="${esc(iName(IBY[id]))}${chg.has(id) ? L(" · cambió en el parche", " · changed this patch") : ""}"><span class="ic spr-a" style="${posA(IBY[id].i)}"></span></span>`).join("")}</div>` : ""}
       <div class="chips">${b.length ? `<button class="chip" type="button" data-calcgod="${g.s}" data-calcrole="${Object.keys(g.roles)[0]}">${L("Ver cuánto pega", "See damage")}</button>` : ""}<button class="chip" type="button" data-slug="${g.s}" data-go="god">${L("Ver builds", "See builds")}</button></div>
@@ -2067,6 +2078,42 @@ function renderMeta() {
     </ul></details>`;
 }
 
+// ---------- ¿Funcionó el buff? ----------
+// % de victorias de cada dios por parche (data.json: pp = {ob47: [partidas, ganadas], …}) y su tier en la descarga anterior (prev).
+const PATCHES = ["ob47", "ob48", "ob49", "ob50", "ob51"];
+const curPatch = () => (DATA.parche_juego || "").toLowerCase();
+const prevPatch = () => { const i = PATCHES.indexOf(curPatch()); return i > 0 ? PATCHES[i - 1] : ""; };
+const ppRate = (g, pt) => { const x = g.pp && g.pp[pt]; return x && x[0] ? { n: x[0], w: x[1], p: x[1] / x[0] } : null; };
+// ¿La diferencia entre dos parches es más grande que lo que puede mover la suerte? (1.5 errores estándar)
+function ppVerdict(a, b) {
+  if (!a || !b) return null;
+  const d = b.p - a.p, se = Math.sqrt(a.p * (1 - a.p) / a.n + b.p * (1 - b.p) / b.n);
+  return { d, real: Math.abs(d) > 1.5 * se && b.n >= 30, few: b.n < 50 };
+}
+function ppChips(g) {
+  const ks = PATCHES.filter(pt => ppRate(g, pt)); if (!ks.length) return "";
+  return `<div class="pp">${ks.map((pt, i) => { const x = ppRate(g, pt), prev = i ? ppRate(g, ks[i - 1]) : null, v = ppVerdict(prev, x);
+    const arrow = v ? (v.d > 0.005 ? `<span class="up">▲</span>` : v.d < -0.005 ? `<span class="down">▼</span>` : "") : "";
+    return `<span class="pp-c${x.n < 50 ? " few" : ""}" title="${L(`${x.w} ganadas de ${x.n}`, `${x.w} won of ${x.n}`)}">${arrow}<b>${pt.toUpperCase()}</b> ${Math.round(100 * x.p)}% <small>${x.n}</small></span>`; }).join("")}</div>`;
+}
+const tierMove = g => { const pv = g.prev && g.prev[0]; if (!pv || pv === "?" || !g.tier || g.tier === "?" || pv === g.tier) return 0; return tierRank(g.tier) < tierRank(pv) ? 1 : -1; };
+const tierArrow = g => { const m = tierMove(g); return m ? `<span class="tmove ${m > 0 ? "up" : "down"}" title="${L(`Antes: ${g.prev[0]}`, `Before: ${g.prev[0]}`)}">${m > 0 ? "▲" : "▼"}</span>` : ""; };
+function funcionoHTML() {
+  const pp = prevPatch(), cp = curPatch(); if (!pp) return "";
+  const rows = NOVC.filter(c => c.tipo === "dios" && c.aplica_joust !== false && (c.direccion === "buff" || c.direccion === "nerf")).map(c => {
+    const g = bySlug(c.ref); if (!g) return "";
+    const a = ppRate(g, pp), b = ppRate(g, cp), v = ppVerdict(a, b);
+    const txt = !b ? L("Sin partidas todavía", "No games yet") : !a ? L("Sin partidas del parche anterior", "No previous games")
+      : !v.real ? L("Todavía no se nota", "Not visible yet") : (v.d > 0) === (c.direccion === "buff") ? L("Sí se nota", "Showing") : L("Al revés de lo esperado", "Opposite of expected");
+    const cls = !b || !a || !v.real ? "na" : (v.d > 0) === (c.direccion === "buff") ? "ok" : "rev";
+    return `<tr><td><button class="foe" type="button" data-slug="${g.s}" data-go="god">${face(g)}<span>${esc(N(g))}</span></button></td><td class="${c.direccion === "buff" ? "up" : "down"}">${c.direccion === "buff" ? "Buff" : "Nerf"}</td>
+      <td class="num">${a ? `${Math.round(100 * a.p)}% <small>${a.n}</small>` : "—"}</td><td class="num">${b ? `${Math.round(100 * b.p)}% <small>${b.n}</small>` : "—"}</td>
+      <td class="num ${v && v.d > 0 ? "up" : v && v.d < 0 ? "down" : ""}">${v ? (v.d > 0 ? "+" : "") + Math.round(100 * v.d) + " pts" : ""}</td><td class="verd ${cls}">${txt}${v && v.few ? ` <span class="pend">${L("pocas partidas", "few games")}</span>` : ""}</td></tr>`; }).join("");
+  if (!rows) return "";
+  return `<section class="panel"><div class="sec-head"><span class="eyebrow">${L("¿Funcionó?", "Did it work?")}</span><h2>${L(`Antes y después del ${esc(NOV.parche || "")}`, `Before and after ${esc(NOV.parche || "")}`)}</h2>
+      <p>${L(`El % de victorias de cada dios con buff o nerf en sus partidas de Joust del ${pp.toUpperCase()} contra las del ${cp.toUpperCase()}. «Sí se nota» quiere decir que la diferencia es más grande de lo que puede mover la suerte con esas partidas.`, `Win rate before vs after. "Showing" means the change is bigger than chance.`)}</p></div>
+    <div class="tw"><table class="calc-t func-t"><thead><tr><th>${L("Dios", "God")}</th><th>${L("Cambio", "Change")}</th><th>${pp.toUpperCase()}</th><th>${cp.toUpperCase()}</th><th>${L("Diferencia", "Difference")}</th><th>${L("¿Se nota?", "Visible?")}</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
 function renderNovedades() {
   const el = $("#v-novedades");
   if (!NOVC.length) { el.innerHTML = `<p class="empty">${L("Todavía no hay notas de parche: se agregan en src/curado/novedades.json.", "No patch notes yet.")}</p>`; return; }
@@ -2074,12 +2121,13 @@ function renderNovedades() {
     const g = c.tipo === "dios" ? bySlug(c.ref) : null, it = c.tipo === "objeto" ? IBY[c.ref] : null;
     const who = g ? `<button class="foe" type="button" data-slug="${g.s}" data-go="god">${face(g)}<span>${esc(N(g))}</span></button>` : it ? iMini(it) : "";
     return `<article class="sit${c.aplica_joust === false ? "" : " hot"}"><h3>${esc(c.titulo)}${c.aplica_joust === false ? `<span class="diff o-derivado">${L("No aplica a Joust", "Not in Joust")}</span>` : ""}${pendTag(c)}</h3>${who ? `<div class="foes">${who}</div>` : ""}
-      <ul class="plain">${c.cambios.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${c.efecto ? `<p class="why"><b>${L("En Joust", "In Joust")}:</b> ${esc(c.efecto)}</p>` : ""}${altHTML(c)}</article>`;
+      <ul class="plain">${c.cambios.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${c.efecto ? `<p class="why"><b>${L("En Joust", "In Joust")}:</b> ${esc(c.efecto)}</p>` : ""}${g ? ppChips(g) : ""}${altHTML(c)}</article>`;
   };
   const grp = (tipo, title) => { const xs = NOVC.filter(c => c.tipo === tipo); return xs.length ? `<section class="panel"><div class="sec-head"><span class="eyebrow">${title}</span></div><div class="sits">${xs.map(card).join("")}</div></section>` : ""; };
   el.innerHTML = `<div class="sec-head"><span class="eyebrow">${L("Novedades", "Patch notes")}</span><h2>${esc(NOV.parche || "")}${NOV.nombre ? " · " + esc(NOV.nombre) : ""}</h2>
       <p>${L("Lo que cambió en el parche y cómo afecta a Joust. Resumen escrito a mano desde las notas oficiales.", "What changed in the patch and how it affects Joust. Hand-written summary of the official notes.")} ${safeUrl(NOV.fuente) ? `<a href="${esc(NOV.fuente)}" target="_blank" rel="noopener">${L("Notas completas", "Full notes")}</a>` : ""}</p></div>
     ${NOV.nota_stats ? `<p class="rule">${esc(NOV.nota_stats)}</p>` : ""}
+    ${funcionoHTML()}
     ${probarHTML()}
     ${grp("dios", L("Dioses", "Gods"))}${grp("objeto", L("Objetos", "Items"))}${grp("general", L("Otros modos", "Other modes"))}`;
 }
@@ -2141,12 +2189,13 @@ function renderHall() {
           <h2>${esc(N(g))}</h2><p class="en">${lang === "es" && g.n !== g.e ? `${esc(g.e)} en inglés · ` : ""}${t(g.cls)}</p></div>
         ${tabs}
         <div class="facts">
-          <div><span class="v">${g.tier === "?" ? "—" : g.tier}</span><span class="l">${t("Tier en Joust")}</span></div>
+          <div><span class="v">${g.tier === "?" ? "—" : g.tier}${tierArrow(g)}</span><span class="l">${t("Tier en Joust")}</span></div>
           <div><span class="v">${r.wr == null ? "—" : Math.round(r.wr) + "%"}</span><span class="l">${t("Victorias")}</span></div>
           <div><span class="v">${r.n}</span><span class="l">${t("Partidas analizadas")}${r.nodata ? "" : small}</span></div>
           <div><span class="v">${t(PROF_SHORT[r.prof])}</span><span class="l">${t("Así lo juegan")}</span></div>
         </div>
         ${r.nodata ? `<p class="rule">${L(`${esc(g.n)} salió hace poco y todavía no hay partidas de Joust suficientes para calcular su tier y sus builds. Sí están sus habilidades.`, `${esc(g.e)} was released recently and there are not enough Joust games yet for a tier or builds. Abilities are listed.`)}</p>` : ""}
+        ${ppChips(g) ? `<div class="pp-wrap"><span class="eyebrow">${L("Victorias por parche", "Win rate by patch")}</span>${ppChips(g)}</div>` : ""}
         ${novBanner("dios", g.s)}
         ${r.old ? `<p class="muted">${L(`Hay pocas partidas de este parche con ${esc(g.n)}, así que incluí las de parches anteriores.`, `There are few games on this patch for ${esc(g.e)}, so earlier patches are included.`)}</p>` : ""}
         <div class="kit">
@@ -2182,7 +2231,7 @@ function renderGods() {
     : fSort === "wr" ? (a, b) => (b.wr || 0) - (a.wr || 0) || byName(a, b)
     : fSort === "n" ? (a, b) => b.tn - a.tn || byName(a, b) : byName);
   $("#gods").innerHTML = list.map(g => `<button class="god" type="button" data-slug="${g.s}"${cur && cur.god === g ? ' aria-current="true"' : ""} title="${esc(g.e)} · ${t(g.cls)}${g.wr != null ? ` · ${g.wr}%` : ""}">
-      <span class="face spr-g" style="${pos(g.i, DATA.gc, DATA.gr)}"><span class="tier t${g.tier === "?" ? "N" : g.tier}">${g.tier === "?" ? L("NUEVO", "NEW") : g.tier}</span></span><span class="nm">${esc(N(g))}</span></button>`).join("") || `<p class="empty">${t("Ningún dios cumple esos filtros.")}</p>`;
+      <span class="face spr-g" style="${pos(g.i, DATA.gc, DATA.gr)}"><span class="tier t${g.tier === "?" ? "N" : g.tier}">${g.tier === "?" ? L("NUEVO", "NEW") : g.tier}${tierMove(g) ? `<i class="${tierMove(g) > 0 ? "up" : "down"}">${tierMove(g) > 0 ? "▲" : "▼"}</i>` : ""}</span></span><span class="nm">${esc(N(g))}</span></button>`).join("") || `<p class="empty">${t("Ningún dios cumple esos filtros.")}</p>`;
   $("#count").textContent = list.length === G.length ? L(`Los ${G.length} dioses`, `All ${G.length} gods`) : L(`${list.length} de ${G.length} dioses`, `${list.length} of ${G.length} gods`);
 }
 
