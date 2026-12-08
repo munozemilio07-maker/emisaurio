@@ -204,6 +204,8 @@ body.noscroll { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .rul-slot.spin { animation: none; } }
 .rul-card h3 { margin: 4px 0 0; font-family: var(--font-head); font-size: 24px; color: var(--gold); } .rul-card p { margin: 0; }
 .rul-goal .gi { color: var(--gold); }
+.rul-ban { width: 100%; max-width: 280px; text-align: left; } .rul-ban summary { cursor: pointer; font-size: 13px; color: var(--muted); text-align: center; }
+.rul-ban .inp { margin: 6px 0; width: 100%; } .rul-ban .foes { gap: 4px; }
 .rul-go { display: flex; justify-content: center; margin: 6px 0 18px; }
 .rul-btn { font-family: var(--font-head); font-size: 22px; letter-spacing: .12em; text-transform: uppercase; padding: 14px 40px; color: #1a1206; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); border: 0; cursor: pointer; box-shadow: 0 6px 24px rgba(232,190,110,.3); }
 .rul-btn:disabled { opacity: .6; cursor: default; }
@@ -1845,9 +1847,9 @@ function probarHTML() {
     ${resto.length ? `<div class="sits">${resto.map(card).join("")}</div>` : ""}</section>`;
 }
 // ---------- Ruleta: dios al azar y dúo jocoso ----------
-let RUL = { fit: true, mode: "duo", names: ["Jugador 1", "Jugador 2"], cls: ["all", "all"], res: null, spinning: false };
-try { const sv = JSON.parse(localStorage.getItem("ruleta") || "null"); if (sv) { if (Array.isArray(sv.names)) RUL.names = sv.names.slice(0, 2); if (Array.isArray(sv.cls)) RUL.cls = sv.cls.slice(0, 2); if (sv.mode) RUL.mode = sv.mode; if (sv.fit === false) RUL.fit = false; } } catch (e) {}
-const saveRul = () => { try { localStorage.setItem("ruleta", JSON.stringify({ names: RUL.names, cls: RUL.cls, mode: RUL.mode, fit: RUL.fit })); } catch (e) {} };
+let RUL = { ban: [[], []], hist: [], norep: true, fit: true, mode: "duo", names: ["Jugador 1", "Jugador 2"], cls: ["all", "all"], res: null, spinning: false };
+try { const sv = JSON.parse(localStorage.getItem("ruleta") || "null"); if (sv) { if (Array.isArray(sv.names)) RUL.names = sv.names.slice(0, 2); if (Array.isArray(sv.cls)) RUL.cls = sv.cls.slice(0, 2); if (sv.mode) RUL.mode = sv.mode; if (sv.fit === false) RUL.fit = false; if (Array.isArray(sv.ban)) RUL.ban = [sv.ban[0] || [], sv.ban[1] || []]; if (Array.isArray(sv.hist)) RUL.hist = sv.hist.slice(-12); if (sv.norep === false) RUL.norep = false; } } catch (e) {}
+const saveRul = () => { try { localStorage.setItem("ruleta", JSON.stringify({ names: RUL.names, cls: RUL.cls, mode: RUL.mode, fit: RUL.fit, ban: RUL.ban, hist: RUL.hist, norep: RUL.norep })); } catch (e) {} };
 const RUL_A = ["Los Tacos", "Los Titanes", "Los Compadres", "Los Gemelos", "Los Chamacos", "Los Patrones", "Los Desvelados", "Los Primos", "Los Sabrosos", "Los Inmortales"];
 const RUL_B = ["del Olimpo", "Furiosos", "de la Jungla", "sin Maná", "del Asgard", "Malvados", "de Medianoche", "con Hambre", "del Inframundo", "Sin Frenos"];
 const RUL_RETOS = [
@@ -1868,7 +1870,8 @@ const DUO_IX = new Map(); for (const d of DATA.duos || []) DUO_IX.set(d[0] + "|"
 const duoOf = (a, b) => DUO_IX.get([a, b].sort().join("|"));
 const duoScore = d => (d[3] + 5) / (d[2] + 10);   // % de victorias acercado a 50% cuando son pocas partidas
 function rulPickDuo() {
-  const okCls = (g, i) => RUL.cls[i] === "all" || g.cls === RUL.cls[i];
+  const outs = [rulOut(0), rulOut(1)];
+  const okCls = (g, i) => (RUL.cls[i] === "all" || g.cls === RUL.cls[i]) && !outs[i].has(g.s);
   const cands = [];
   for (const d of DATA.duos || []) { if (d[2] < 6 || d[4] < 3) continue; const sc = duoScore(d); if (sc < 0.55) continue;
     const a = bySlug(d[0]), b = bySlug(d[1]); if (!a || !b || !SB[a.s] || !SB[b.s]) continue;
@@ -1878,7 +1881,10 @@ function rulPickDuo() {
   for (const c of cands) { x -= c[2] - 0.5; if (x <= 0) return Math.random() < 0.5 && okCls(c[1], 0) && okCls(c[0], 1) ? [c[1], c[0]] : [c[0], c[1]]; }
   return [cands[0][0], cands[0][1]];
 }
-const rulPool = i => G.filter(g => SB[g.s] && (RUL.cls[i] === "all" || g.cls === RUL.cls[i]));
+// Para descubrir dioses nuevos: fuera los que cada quien ya quemó y, si se pide, los últimos 12 que salieron.
+const rulOut = i => new Set([...(RUL.ban[i] || []), ...(RUL.norep ? RUL.hist : [])]);
+const rulPool = i => { const out = rulOut(i); return G.filter(g => SB[g.s] && !out.has(g.s) && (RUL.cls[i] === "all" || g.cls === RUL.cls[i])); };
+const rulBanBox = i => document.querySelectorAll(".rul-ban")[i];
 function rulChem(a, b) {
   const out = [];
   if (R_PREP[a.s] && R_REM[b.s]) out.push(L(`${N(a)} los prepara (${R_PREP[a.s].habilidad}) y ${N(b)} los remata (${R_REM[b.s].habilidad}).`, `${N(a)} sets up, ${N(b)} finishes.`));
@@ -1897,6 +1903,7 @@ function rulSpin() {
   for (let i = picks.length; i < n; i++) { const pool = rulPool(i).filter(g => !picks.includes(g)); if (!pool.length) return; picks.push(rnd(pool)); }
   const res = picks.map(g => { const goal = rulGoal(g); BLD.god = g.s; BLD.role = ""; const r = Object.values(g.roles)[0]; return { g: g.s, goal: goal.id, items: goalBuild(g, r, goal.id).items }; });
   RUL.res = { picks: res, duo: rnd(RUL_A) + " " + rnd(RUL_B), reto: rnd(RUL_RETOS) };
+  RUL.hist = RUL.hist.filter(x => !res.some(p => p.g === x)).concat(res.map(p => p.g)).slice(-12); saveRul();
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) { renderRuleta(); return; }
   RUL.spinning = true; renderRuleta(true);
@@ -1914,11 +1921,14 @@ function renderRuleta(spinning) {
     return `<div class="rul-card">
       <input class="inp rul-name" data-rulname="${i}" value="${esc(RUL.names[i] || "")}" maxlength="24" aria-label="${L("Nombre del jugador", "Player name")}">
       ${clsOpts(i)}
+      <details class="rul-ban"><summary>${L("Ya los quemé", "Burned out on")} (${(RUL.ban[i] || []).length})</summary>
+        <input class="inp" data-rulban="${i}" list="godlist" placeholder="${L("Agregar dios…", "Add god…")}" autocomplete="off" aria-label="${L("Dios que ya jugaste mucho", "God you played a lot")}">
+        <div class="foes">${(RUL.ban[i] || []).map(bySlug).filter(Boolean).map(x => `<button class="foe" type="button" data-rulunban="${i}|${x.s}" title="${L("Quitar de la lista", "Remove")}">${face(x)}<span>${esc(N(x))}</span><span class="x" aria-hidden="true">×</span></button>`).join("")}</div></details>
       <div class="rul-slot${spinning ? " spin" : ""}">${g ? `<img src="cards/${g.s}.webp" alt="${esc(N(g))}">` : `<span class="face spr-g" style="${pos(G[(i * 13) % G.length].i, DATA.gc, DATA.gr)}"></span>`}</div>
       ${g ? `<h3>${esc(N(g))}</h3><p class="muted">${esc(t(g.cls))} · tier ${g.tier || "?"}</p>
         <p class="rul-goal"><span class="gi" aria-hidden="true">${gl.ico}</span> ${L("Meta", "Goal")}: <b>${L(gl.es, gl.en)}</b></p>
         <div class="meta-build">${p.items.map(id => `<span class="mb-it" title="${esc(iName(IBY[id]))}"><span ${icAttr(IBY[id])}></span></span>`).join("")}</div>
-        <div class="chips"><button class="chip" type="button" data-rulbuild="${i}">${L("Abrir en el Creador", "Open in Build maker")}</button><button class="chip" type="button" data-slug="${g.s}" data-go="god">${L("Ver su ficha", "See god")}</button></div>` : `<p class="muted">${L("Gira la ruleta", "Spin it")}</p>`}
+        <div class="chips"><button class="chip" type="button" data-rulburn="${i}">${L("Ya lo quemé, otro", "Burned out, another")}</button><button class="chip" type="button" data-rulbuild="${i}">${L("Abrir en el Creador", "Open in Build maker")}</button><button class="chip" type="button" data-slug="${g.s}" data-go="god">${L("Ver su ficha", "See god")}</button></div>` : `<p class="muted">${L("Gira la ruleta", "Spin it")}</p>`}
     </div>`; };
   let duo = "";
   if (res && n === 2) { const a = bySlug(res.picks[0].g), b = bySlug(res.picks[1].g), chem = rulChem(a, b);
@@ -1929,8 +1939,8 @@ function renderRuleta(spinning) {
       <p>${chem.length ? L("<b>Química:</b> ", "<b>Chemistry:</b> ") + chem.join(" ") : (dd && duoScore(dd) >= 0.55 ? L(`<b>Química:</b> no tienen un combo escrito en esta página, pero en las partidas les va bien juntos: ustedes descubren por qué.`, "<b>Chemistry:</b> no written combo, but they win together.") : L(`<b>Química:</b> por descubrir. ${esc(N(a))} y ${esc(N(b))} no tienen combo conocido: ustedes lo inventan.`, "<b>Chemistry:</b> to be discovered."))}</p>
       <p class="rul-reto"><b>${L("Reto", "Challenge")}:</b> ${esc(res.reto)}</p></section>`; }
   el.innerHTML = `<div class="sec-head"><span class="eyebrow">${L("¿Qué jugamos hoy?", "What do we play today?")}</span><h2>${L("Ruleta de dioses", "God roulette")}</h2>
-      <p>${L("Gira y que la suerte escoja. Cada quien sale con un dios y una meta de build (de las del Creador). En dúo, con «Que combinen» salen dos dioses que ganan seguido juntos en Joust (de partidas reales donde jugaron en el mismo equipo), más un nombre de equipo y un reto.", "Spin and let luck decide.")}</p></div>
-    <div class="chips"><button class="chip" type="button" data-rulfit="1" aria-pressed="${RUL.fit}"${RUL.mode === "duo" ? "" : " hidden"}>${RUL.fit ? L("Que combinen (datos de Joust)", "Must work together (Joust data)") : L("Al azar total", "Fully random")}</button><button class="chip" type="button" data-rulmode="duo" aria-pressed="${RUL.mode === "duo"}">${L("Dúo jocoso", "Silly duo")}</button><button class="chip" type="button" data-rulmode="solo" aria-pressed="${RUL.mode === "solo"}">${L("Solo yo", "Just me")}</button></div>
+      <p>${L("Para darle un refresh a la aventura: anota en «Ya los quemé» los dioses que ya jugaron mucho y la ruleta no los vuelve a sacar; tampoco repite los últimos 12 que salieron. Cada quien sale con un dios y una meta de build (de las del Creador). En dúo, con «Que combinen» salen dos dioses que ganan seguido juntos en Joust (de partidas reales donde jugaron en el mismo equipo), más un nombre de equipo y un reto.", "Spin and let luck decide.")}</p></div>
+    <div class="chips"><button class="chip" type="button" data-rulfit="1" aria-pressed="${RUL.fit}"${RUL.mode === "duo" ? "" : " hidden"}>${RUL.fit ? L("Que combinen (datos de Joust)", "Must work together (Joust data)") : L("Al azar total", "Fully random")}</button><button class="chip" type="button" data-rulnorep="1" aria-pressed="${RUL.norep}">${L("No repetir los últimos 12", "No repeats of last 12")}</button><button class="chip" type="button" data-rulmode="duo" aria-pressed="${RUL.mode === "duo"}">${L("Dúo jocoso", "Silly duo")}</button><button class="chip" type="button" data-rulmode="solo" aria-pressed="${RUL.mode === "solo"}">${L("Solo yo", "Just me")}</button></div>
     <div class="rul-grid n${n}">${Array.from({ length: n }, (_, i) => card(i)).join("")}</div>
     <div class="rul-go"><button class="rul-btn" type="button" data-rulspin="1"${spinning ? " disabled" : ""}>${spinning ? L("Girando…", "Spinning…") : res ? L("¡Otra vez!", "Again!") : L("¡Girar!", "Spin!")}</button></div>
     ${duo}`;
@@ -2191,6 +2201,9 @@ document.addEventListener("click", e => {
   const ps = t.closest("[data-paso]");
   if (ps) { const i = +ps.dataset.paso; GOLD.paso = ps.closest(".gold-pieces") ? i + 1 : i; if (ps.closest(".gold-pieces")) GOLD.now = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); return; }
   if (t.closest("[data-rulspin]")) { rulSpin(); return; }
+  if (t.closest("[data-rulnorep]")) { RUL.norep = !RUL.norep; saveRul(); renderRuleta(); return; }
+  const ub = t.closest("[data-rulunban]"); if (ub) { const [i, sl] = ub.dataset.rulunban.split("|"); RUL.ban[+i] = (RUL.ban[+i] || []).filter(x => x !== sl); saveRul(); renderRuleta(); const d = rulBanBox(+i); if (d) d.open = true; return; }
+  const bn = t.closest("[data-rulburn]"); if (bn && RUL.res) { const i = +bn.dataset.rulburn, p = RUL.res.picks[i]; if (p && !RUL.ban[i].includes(p.g)) RUL.ban[i].push(p.g); saveRul(); rulSpin(); return; }
   if (t.closest("[data-rulfit]")) { RUL.fit = !RUL.fit; saveRul(); renderRuleta(); return; }
   const rm = t.closest("[data-rulmode]"); if (rm) { RUL.mode = rm.dataset.rulmode; RUL.res = null; saveRul(); renderRuleta(); return; }
   const rb = t.closest("[data-rulbuild]"); if (rb && RUL.res) { const p = RUL.res.picks[+rb.dataset.rulbuild]; if (p) { BLD.god = p.g; BLD.role = ""; BLD.items = p.items.slice(0, 6); BLD.starter = ""; BLD.slot = null; GOAL = p.goal; saveBld(); setView("creador"); window.scrollTo(0, $(".views").offsetTop); } return; }
@@ -2250,6 +2263,7 @@ document.addEventListener("change", e => {
   if (e.target.id === "calcRank") { CALC.rank = +e.target.value; calcRefresh(); }
   if (e.target.id === "calcFight") { CALC.fight = e.target.checked; calcRefresh(); }
   if (e.target.id === "calcCrit") { CALC.critMult = +e.target.value; calcRefresh(); }
+  if (e.target.dataset && e.target.dataset.rulban != null) { const i = +e.target.dataset.rulban, v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2 && !RUL.ban[i].includes(g2.s)) { RUL.ban[i].push(g2.s); saveRul(); renderRuleta(); const d = rulBanBox(i); if (d) { d.open = true; const inp = d.querySelector("input"); if (inp) inp.focus(); } } }
   if (e.target.dataset && e.target.dataset.rulcls != null) { RUL.cls[+e.target.dataset.rulcls] = e.target.value; saveRul(); }
   if (e.target.dataset && e.target.dataset.rulname != null) { RUL.names[+e.target.dataset.rulname] = e.target.value.trim() || `${L("Jugador", "Player")} ${+e.target.dataset.rulname + 1}`; saveRul(); }
   if (e.target.id === "cmpSel") { CALC.cmp = e.target.value; const y = window.scrollY; renderCalc(); window.scrollTo(0, y); }
