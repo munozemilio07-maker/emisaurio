@@ -207,7 +207,16 @@ body.noscroll { overflow: hidden; }
 .rul-ban { width: 100%; max-width: 280px; text-align: left; } .rul-ban summary { cursor: pointer; font-size: 13px; color: var(--muted); text-align: center; }
 .rul-ban .inp { margin: 6px 0; width: 100%; } .rul-ban .foes { gap: 4px; }
 .rul-mate { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0; padding: 12px 14px; border: 1px dashed var(--gold-deep); background: var(--stone); }
-.rul-mate label { font-family: var(--font-head); color: var(--gold); letter-spacing: .06em; } .rul-mate .inp { flex: 1; min-width: 200px; } .rul-mate p { flex-basis: 100%; margin: 0; font-size: 13px; }
+.rul-mate { display: grid; gap: 8px; }
+.rul-mate-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.rul-mate-l { font-family: var(--font-head); color: var(--gold); letter-spacing: .06em; font-size: 17px; }
+.rul-mate-sel { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--gold); background: var(--void); } .rul-mate-sel .face { width: 40px; height: 40px; } .rul-mate-sel small { color: var(--muted); }
+.rul-mate-btn { border-color: var(--gold); color: var(--gold); }
+.rul-mate p { margin: 0; font-size: 13px; }
+.rul-mate-pick { display: grid; gap: 10px; } .rul-mate-pick .inp { flex: 1; min-width: 200px; }
+.rul-mate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 360px; overflow: auto; padding-right: 4px; }
+.rul-mate-g { display: grid; justify-items: center; gap: 4px; padding: 6px 4px; background: var(--void); border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; text-align: center; }
+.rul-mate-g .face { width: 56px; height: 56px; } .rul-mate-g:hover { border-color: var(--gold-deep); } .rul-mate-g.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
 .rul-team .foes { margin: 8px 0; }
 .rul-go { display: flex; justify-content: center; margin: 6px 0 18px; }
 .rul-btn { font-family: var(--font-head); font-size: 22px; letter-spacing: .12em; text-transform: uppercase; padding: 14px 40px; color: #1a1206; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); border: 0; cursor: pointer; box-shadow: 0 6px 24px rgba(232,190,110,.3); }
@@ -1850,7 +1859,7 @@ function probarHTML() {
     ${resto.length ? `<div class="sits">${resto.map(card).join("")}</div>` : ""}</section>`;
 }
 // ---------- Ruleta: dios al azar y dúo jocoso ----------
-let RUL = { mate: "", ban: [[], []], hist: [], norep: true, fit: true, mode: "duo", names: ["Pilinsillo", "Mukencio"], cls: ["all", "all"], res: null, spinning: false };
+let RUL = { mateOpen: false, mateQ: "", mateCls: "all", mate: "", ban: [[], []], hist: [], norep: true, fit: true, mode: "duo", names: ["Pilinsillo", "Mukencio"], cls: ["all", "all"], res: null, spinning: false };
 try { const sv = JSON.parse(localStorage.getItem("ruleta") || "null"); if (sv) { if (Array.isArray(sv.names)) RUL.names = sv.names.slice(0, 2).map((x, i) => /^Jugador \d$/.test(x || "") ? ["Pilinsillo", "Mukencio"][i] : x); if (Array.isArray(sv.cls)) RUL.cls = sv.cls.slice(0, 2); if (sv.mode) RUL.mode = sv.mode; if (sv.fit === false) RUL.fit = false; if (Array.isArray(sv.ban)) RUL.ban = [sv.ban[0] || [], sv.ban[1] || []]; if (Array.isArray(sv.hist)) RUL.hist = sv.hist.slice(-12); if (sv.norep === false) RUL.norep = false; if (sv.mate && bySlug(sv.mate)) RUL.mate = sv.mate; } } catch (e) {}
 const saveRul = () => { try { localStorage.setItem("ruleta", JSON.stringify({ names: RUL.names, cls: RUL.cls, mode: RUL.mode, fit: RUL.fit, ban: RUL.ban, hist: RUL.hist, norep: RUL.norep, mate: RUL.mate })); } catch (e) {} };
 // Nombres de dúo: frases y memes mexicanos clásicos.
@@ -1956,6 +1965,11 @@ function rulSpin() {
     if (performance.now() < tEnd) { delay *= 1.12; setTimeout(tick, delay); } else { RUL.spinning = false; renderRuleta(); } };
   tick();
 }
+function rulMateGrid() {
+  const q = norm(RUL.mateQ || "");
+  const list = G.filter(g => (RUL.mateCls === "all" || g.cls === RUL.mateCls) && (!q || norm(g.n).includes(q) || norm(g.e).includes(q))).sort((a, b) => N(a).localeCompare(N(b), lang));
+  return list.map(g => `<button class="rul-mate-g${g.s === RUL.mate ? " on" : ""}" type="button" data-rulmate="${g.s}" title="${esc(N(g))} · ${esc(t(g.cls))}">${face(g)}<span>${esc(N(g))}</span></button>`).join("") || `<p class="muted">${L("Nada con ese filtro.", "No match.")}</p>`;
+}
 function renderRuleta(spinning) {
   const el = $("#v-ruleta"), n = RUL.mode === "duo" ? 2 : 1;
   const clsOpts = i => `<select data-rulcls="${i}" aria-label="${L("Clase", "Class")}"><option value="all">${L("Cualquier clase", "Any class")}</option>${META_CLS.map(([c, es, en]) => `<option value="${c}"${RUL.cls[i] === c ? " selected" : ""}>${L(es, en)}</option>`).join("")}</select>`;
@@ -1993,10 +2007,16 @@ function renderRuleta(spinning) {
   el.innerHTML = `<div class="sec-head"><span class="eyebrow">${L("¿Qué jugamos hoy?", "What do we play today?")}</span><h2>${L("Ruleta de dioses", "God roulette")}</h2>
       <p>${L("Para darle un refresh a la aventura: anota en «Ya los quemé» los dioses que ya jugaron mucho y la ruleta no los vuelve a sacar; tampoco repite los últimos 12 que salieron. Cada quien sale con un dios y una meta de build (de las del Creador). En dúo, con «Que combinen» salen dos dioses que ganan seguido juntos en Joust (de partidas reales donde jugaron en el mismo equipo), más un nombre de equipo y un reto.", "Spin and let luck decide.")}</p></div>
     <div class="chips"><button class="chip" type="button" data-rulfit="1" aria-pressed="${RUL.fit}"${RUL.mode === "duo" ? "" : " hidden"}>${RUL.fit ? L("Que combinen (datos de Joust)", "Must work together (Joust data)") : L("Al azar total", "Fully random")}</button><button class="chip" type="button" data-rulnorep="1" aria-pressed="${RUL.norep}">${L("No repetir los últimos 12", "No repeats of last 12")}</button><button class="chip" type="button" data-rulmode="duo" aria-pressed="${RUL.mode === "duo"}">${L("Dúo jocoso", "Silly duo")}</button><button class="chip" type="button" data-rulmode="solo" aria-pressed="${RUL.mode === "solo"}">${L("Solo yo", "Just me")}</button></div>
-    <div class="rul-mate"><label for="rulMate">${L("Compañero random del Joust", "Random Joust teammate")}</label>
-      ${(() => { const m = bySlug(RUL.mate); return m ? `<button class="foe" type="button" data-slug="${m.s}" data-go="god">${face(m)}<span>${esc(N(m))} · ${esc(t(m.cls))}</span></button><button class="chip" type="button" data-rulmateclear="1">${L("Quitar", "Clear")}</button>` : ""; })()}
-      <input id="rulMate" class="inp" list="godlist" placeholder="${L("¿Qué dios eligió?", "Which god did they pick?")}" autocomplete="off">
-      <p class="muted">${L("Si lo pones, la ruleta les saca dioses que completen al equipo de 3: clases distintas, alguien que aguante al frente y daño físico y mágico mezclado.", "If set, the roulette completes a 3-god team.")}</p></div>
+    <div class="rul-mate">
+      <div class="rul-mate-top"><span class="rul-mate-l">${L("Compañero random del Joust", "Random Joust teammate")}</span>
+        ${(() => { const m = bySlug(RUL.mate); return m ? `<span class="rul-mate-sel">${face(m)}<b>${esc(N(m))}</b><small>${esc(t(m.cls))}</small></span><button class="chip" type="button" data-rulmateclear="1">${L("Quitar", "Clear")}</button>` : `<span class="muted">${L("Ninguno todavía", "None yet")}</span>`; })()}
+        <button class="chip rul-mate-btn" type="button" data-rulmateopen="1" aria-expanded="${RUL.mateOpen}">${RUL.mateOpen ? L("Cerrar", "Close") : bySlug(RUL.mate) ? L("Cambiar compañero", "Change teammate") : L("Elegir compañero", "Pick teammate")}</button></div>
+      <p class="muted">${L("Si lo pones, la ruleta les saca dioses que completen al equipo de 3: clases distintas, alguien que aguante al frente y daño físico y mágico mezclado.", "If set, the roulette completes a 3-god team.")}</p>
+      ${RUL.mateOpen ? `<div class="rul-mate-pick">
+        <div class="picker-row"><input id="rulMateQ" class="inp" type="search" placeholder="${L("Buscar dios…", "Search god…")}" value="${esc(RUL.mateQ)}" autocomplete="off" aria-label="${L("Buscar dios", "Search god")}">
+          <div class="chips">${[["all", L("Todos", "All")], ...META_CLS.map(([c, es, en]) => [c, L(es, en)])].map(([k, l]) => `<button class="chip" type="button" data-rulmatecls="${k}" aria-pressed="${RUL.mateCls === k}">${l}</button>`).join("")}</div></div>
+        <div id="rulMateGrid" class="rul-mate-grid">${rulMateGrid()}</div></div>` : ""}
+    </div>
     <div class="rul-grid n${n}">${Array.from({ length: n }, (_, i) => card(i)).join("")}</div>
     <div class="rul-go"><button class="rul-btn" type="button" data-rulspin="1"${spinning ? " disabled" : ""}>${spinning ? L("Girando…", "Spinning…") : res ? L("¡Otra vez!", "Again!") : L("¡Girar!", "Spin!")}</button></div>
     ${team3}${duo}`;
@@ -2257,6 +2277,9 @@ document.addEventListener("click", e => {
   const ps = t.closest("[data-paso]");
   if (ps) { const i = +ps.dataset.paso; GOLD.paso = ps.closest(".gold-pieces") ? i + 1 : i; if (ps.closest(".gold-pieces")) GOLD.now = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); return; }
   if (t.closest("[data-rulspin]")) { rulSpin(); return; }
+  if (t.closest("[data-rulmateopen]")) { RUL.mateOpen = !RUL.mateOpen; renderRuleta(); if (RUL.mateOpen) { const q = document.getElementById("rulMateQ"); if (q) q.focus({ preventScroll: true }); } return; }
+  const mc = t.closest("[data-rulmatecls]"); if (mc) { RUL.mateCls = mc.dataset.rulmatecls; document.querySelectorAll("[data-rulmatecls]").forEach(b => b.setAttribute("aria-pressed", b === mc)); const gr = document.getElementById("rulMateGrid"); if (gr) gr.innerHTML = rulMateGrid(); return; }
+  const mg = t.closest("[data-rulmate]"); if (mg) { RUL.mate = mg.dataset.rulmate; RUL.mateOpen = false; RUL.res = null; saveRul(); renderRuleta(); return; }
   if (t.closest("[data-rulmateclear]")) { RUL.mate = ""; RUL.res = null; saveRul(); renderRuleta(); return; }
   if (t.closest("[data-rulnorep]")) { RUL.norep = !RUL.norep; saveRul(); renderRuleta(); return; }
   const ub = t.closest("[data-rulunban]"); if (ub) { const [i, sl] = ub.dataset.rulunban.split("|"); RUL.ban[+i] = (RUL.ban[+i] || []).filter(x => x !== sl); saveRul(); renderRuleta(); const d = rulBanBox(+i); if (d) d.open = true; return; }
@@ -2320,7 +2343,6 @@ document.addEventListener("change", e => {
   if (e.target.id === "calcRank") { CALC.rank = +e.target.value; calcRefresh(); }
   if (e.target.id === "calcFight") { CALC.fight = e.target.checked; calcRefresh(); }
   if (e.target.id === "calcCrit") { CALC.critMult = +e.target.value; calcRefresh(); }
-  if (e.target.id === "rulMate") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { RUL.mate = g2.s; RUL.res = null; saveRul(); renderRuleta(); } }
   if (e.target.dataset && e.target.dataset.rulban != null) { const i = +e.target.dataset.rulban, v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2 && !RUL.ban[i].includes(g2.s)) { RUL.ban[i].push(g2.s); saveRul(); renderRuleta(); const d = rulBanBox(i); if (d) { d.open = true; const inp = d.querySelector("input"); if (inp) inp.focus(); } } }
   if (e.target.dataset && e.target.dataset.rulcls != null) { RUL.cls[+e.target.dataset.rulcls] = e.target.value; saveRul(); }
   if (e.target.dataset && e.target.dataset.rulname != null) { RUL.names[+e.target.dataset.rulname] = e.target.value.trim() || ["Pilinsillo", "Mukencio"][+e.target.dataset.rulname]; saveRul(); }
@@ -2340,6 +2362,7 @@ document.addEventListener("input", e => {
   if (e.target.id === "goldNow") { GOLD.now = e.target.value; const g0 = bldGod(), o = $("#goldOut"); if (g0 && o) o.innerHTML = goldOutHTML(goldSteps(bldRole(g0))); }
   if (e.target.id === "bldGodQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { BLD.god = g2.s; BLD.role = ""; BLD.items = []; BLD.starter = ""; saveBld(); renderBuilder(); } }
   if (e.target.id === "godFilter") renderGods();
+  if (e.target.id === "rulMateQ") { RUL.mateQ = e.target.value; const gr = document.getElementById("rulMateGrid"); if (gr) gr.innerHTML = rulMateGrid(); }
   if (e.target.id === "calcLvl") { CALC.lvl = +e.target.value; const v = $("#calcLvlV"); if (v) v.textContent = CALC.lvl; calcRefresh(); }
   if (e.target.id === "vgsQ") { vgsQ = norm(e.target.value); renderChat(); }
   if (e.target.id === "itQ") { itQ = norm(e.target.value); renderObjetos(); }
