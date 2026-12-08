@@ -192,6 +192,22 @@ body.noscroll { overflow: hidden; }
 .cmp-steps { min-width: 760px; }
 .cmp-t { max-width: 820px; } .cmp-t th:nth-child(n+2), .cmp-t td:nth-child(n+2) { text-align: right; } .cmp-steps th:nth-child(n+3):not(:nth-child(7)) { text-align: right; }
 .cmp-pick select { padding: 8px 10px; background: var(--stone); color: var(--ink); border: 1px solid var(--line); font: inherit; min-width: 240px; max-width: 100%; }
+.rul-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 14px 0; } .rul-grid.n1 { max-width: 420px; }
+.rul-card { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 16px; background: var(--stone); border: 1px solid var(--gold-deep); }
+.rul-card .rul-name { text-align: center; font-family: var(--font-head); font-size: 18px; color: var(--gold); max-width: 240px; }
+.rul-card select { padding: 6px 8px; background: var(--void); color: var(--ink); border: 1px solid var(--line); font: inherit; }
+.rul-slot { width: 200px; height: 300px; max-width: 70vw; display: grid; place-items: center; border: 2px solid var(--gold); background: var(--void); box-shadow: 0 0 30px rgba(232,190,110,.15); overflow: hidden; }
+.rul-slot img { width: 100%; height: 100%; object-fit: cover; }
+.rul-slot .face { width: 150px; height: 150px; }
+.rul-slot.spin { box-shadow: 0 0 40px rgba(232,190,110,.45); animation: rulglow .4s ease-in-out infinite alternate; }
+@keyframes rulglow { from { border-color: var(--gold-deep); } to { border-color: var(--gold-hi); } }
+@media (prefers-reduced-motion: reduce) { .rul-slot.spin { animation: none; } }
+.rul-card h3 { margin: 4px 0 0; font-family: var(--font-head); font-size: 24px; color: var(--gold); } .rul-card p { margin: 0; }
+.rul-goal .gi { color: var(--gold); }
+.rul-go { display: flex; justify-content: center; margin: 6px 0 18px; }
+.rul-btn { font-family: var(--font-head); font-size: 22px; letter-spacing: .12em; text-transform: uppercase; padding: 14px 40px; color: #1a1206; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); border: 0; cursor: pointer; box-shadow: 0 6px 24px rgba(232,190,110,.3); }
+.rul-btn:disabled { opacity: .6; cursor: default; }
+.rul-duo h2 { font-size: 30px; } .rul-stat { font-size: 16px; } .rul-stat b { color: var(--gold); } .rul-reto { font-size: 17px; color: var(--gold); }
 .duel { border: 1px solid var(--gold-deep); padding: 14px; background: rgba(232,190,110,.04); display: grid; gap: 10px; }
 .duel-build { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .duel-build .muted { margin-left: 8px; font-size: 13px; }
 .duel-v { font-size: 18px; color: var(--gold); margin: 0; }
@@ -480,6 +496,7 @@ footer p { max-width: 90ch; }
 
  <section class="gut hall" id="v-novedades" hidden></section>
  <section class="gut hall" id="v-meta" hidden></section>
+ <section class="gut hall" id="v-ruleta" hidden></section>
  <section class="gut hall" id="v-habilidades" hidden></section>
  <section class="gut hall" id="v-combos" hidden></section>
  <section class="gut hall" id="v-sinergias" hidden></section>
@@ -1827,6 +1844,98 @@ function probarHTML() {
     ${roto.length ? `<div class="sits">${roto.map(card).join("")}</div>` : ""}
     ${resto.length ? `<div class="sits">${resto.map(card).join("")}</div>` : ""}</section>`;
 }
+// ---------- Ruleta: dios al azar y dúo jocoso ----------
+let RUL = { fit: true, mode: "duo", names: ["Jugador 1", "Jugador 2"], cls: ["all", "all"], res: null, spinning: false };
+try { const sv = JSON.parse(localStorage.getItem("ruleta") || "null"); if (sv) { if (Array.isArray(sv.names)) RUL.names = sv.names.slice(0, 2); if (Array.isArray(sv.cls)) RUL.cls = sv.cls.slice(0, 2); if (sv.mode) RUL.mode = sv.mode; if (sv.fit === false) RUL.fit = false; } } catch (e) {}
+const saveRul = () => { try { localStorage.setItem("ruleta", JSON.stringify({ names: RUL.names, cls: RUL.cls, mode: RUL.mode, fit: RUL.fit })); } catch (e) {} };
+const RUL_A = ["Los Tacos", "Los Titanes", "Los Compadres", "Los Gemelos", "Los Chamacos", "Los Patrones", "Los Desvelados", "Los Primos", "Los Sabrosos", "Los Inmortales"];
+const RUL_B = ["del Olimpo", "Furiosos", "de la Jungla", "sin Maná", "del Asgard", "Malvados", "de Medianoche", "con Hambre", "del Inframundo", "Sin Frenos"];
+const RUL_RETOS = [
+  "Peleen siempre juntos: nadie entra solo a una pelea.",
+  "Solo se vale hablar con el chat rápido (VGS).",
+  "El que muera primero escoge la próxima ruleta.",
+  "Compren primero el objeto que la meta les pone de último.",
+  "Cada vez que uno use su ulti, el otro también tiene que usarla.",
+  "Gánense una pelea antes del minuto 5.",
+  "El que tenga menos asistencias al final paga los refrescos.",
+  "Nada de regresar a la base hasta tener el oro de la siguiente pieza (vean el Plan de oro).",
+  "Uno de los dos juega sin comprar la mejora del inicial hasta el final.",
+  "Celebren cada asesinato con el VGS de burla del dios.",
+];
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+// Duplas de Joust (data.json): [dios A, dios B, partidas juntos, ganadas, parejas de jugadores distintas].
+const DUO_IX = new Map(); for (const d of DATA.duos || []) DUO_IX.set(d[0] + "|" + d[1], d);
+const duoOf = (a, b) => DUO_IX.get([a, b].sort().join("|"));
+const duoScore = d => (d[3] + 5) / (d[2] + 10);   // % de victorias acercado a 50% cuando son pocas partidas
+function rulPickDuo() {
+  const okCls = (g, i) => RUL.cls[i] === "all" || g.cls === RUL.cls[i];
+  const cands = [];
+  for (const d of DATA.duos || []) { if (d[2] < 6 || d[4] < 3) continue; const sc = duoScore(d); if (sc < 0.55) continue;
+    const a = bySlug(d[0]), b = bySlug(d[1]); if (!a || !b || !SB[a.s] || !SB[b.s]) continue;
+    if (okCls(a, 0) && okCls(b, 1)) cands.push([a, b, sc]); else if (okCls(b, 0) && okCls(a, 1)) cands.push([b, a, sc]); }
+  if (!cands.length) return null;
+  let tot = cands.reduce((n, c) => n + (c[2] - 0.5), 0), x = Math.random() * tot;
+  for (const c of cands) { x -= c[2] - 0.5; if (x <= 0) return Math.random() < 0.5 && okCls(c[1], 0) && okCls(c[0], 1) ? [c[1], c[0]] : [c[0], c[1]]; }
+  return [cands[0][0], cands[0][1]];
+}
+const rulPool = i => G.filter(g => SB[g.s] && (RUL.cls[i] === "all" || g.cls === RUL.cls[i]));
+function rulChem(a, b) {
+  const out = [];
+  if (R_PREP[a.s] && R_REM[b.s]) out.push(L(`${N(a)} los prepara (${R_PREP[a.s].habilidad}) y ${N(b)} los remata (${R_REM[b.s].habilidad}).`, `${N(a)} sets up, ${N(b)} finishes.`));
+  if (R_PREP[b.s] && R_REM[a.s]) out.push(L(`${N(b)} los prepara (${R_PREP[b.s].habilidad}) y ${N(a)} los remata (${R_REM[a.s].habilidad}).`, `${N(b)} sets up, ${N(a)} finishes.`));
+  if (R_PROT[a.s] && (b.cls === "Cazador" || CARE.has(b.s))) out.push(L(`${N(a)} cuida a ${N(b)}: ${roleTxt(R_PROT[a.s])}.`, `${N(a)} protects ${N(b)}.`));
+  if (R_PROT[b.s] && (a.cls === "Cazador" || CARE.has(a.s))) out.push(L(`${N(b)} cuida a ${N(a)}: ${roleTxt(R_PROT[b.s])}.`, `${N(b)} protects ${N(a)}.`));
+  for (const x of SIN_LIST) if (sinInvolves(x, a) && sinInvolves(x, b)) out.push(esc(x.titulo || ""));
+  return out;
+}
+function rulGoal(g) { const ok = GOALS.filter(x => x.id !== "gojo" || godMain(g) === "int"); return rnd(ok); }
+function rulSpin() {
+  if (RUL.spinning) return;
+  const n = RUL.mode === "duo" ? 2 : 1; let picks = [];
+  RUL.fitFail = false;
+  if (n === 2 && RUL.fit) { const pr = rulPickDuo(); if (pr) picks = pr; else RUL.fitFail = true; }
+  for (let i = picks.length; i < n; i++) { const pool = rulPool(i).filter(g => !picks.includes(g)); if (!pool.length) return; picks.push(rnd(pool)); }
+  const res = picks.map(g => { const goal = rulGoal(g); BLD.god = g.s; BLD.role = ""; const r = Object.values(g.roles)[0]; return { g: g.s, goal: goal.id, items: goalBuild(g, r, goal.id).items }; });
+  RUL.res = { picks: res, duo: rnd(RUL_A) + " " + rnd(RUL_B), reto: rnd(RUL_RETOS) };
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) { renderRuleta(); return; }
+  RUL.spinning = true; renderRuleta(true);
+  const faces = [...document.querySelectorAll(".rul-slot .face")];
+  let delay = 50, tEnd = performance.now() + 1800;
+  const tick = () => { for (const [i, f] of faces.entries()) { const pool = rulPool(i); const x = rnd(pool); f.setAttribute("style", pos(x.i, DATA.gc, DATA.gr)); }
+    if (performance.now() < tEnd) { delay *= 1.12; setTimeout(tick, delay); } else { RUL.spinning = false; renderRuleta(); } };
+  tick();
+}
+function renderRuleta(spinning) {
+  const el = $("#v-ruleta"), n = RUL.mode === "duo" ? 2 : 1;
+  const clsOpts = i => `<select data-rulcls="${i}" aria-label="${L("Clase", "Class")}"><option value="all">${L("Cualquier clase", "Any class")}</option>${META_CLS.map(([c, es, en]) => `<option value="${c}"${RUL.cls[i] === c ? " selected" : ""}>${L(es, en)}</option>`).join("")}</select>`;
+  const res = !spinning && RUL.res;
+  const card = i => { const p = res && res.picks[i], g = p && bySlug(p.g), gl = p && GOALS.find(x => x.id === p.goal);
+    return `<div class="rul-card">
+      <input class="inp rul-name" data-rulname="${i}" value="${esc(RUL.names[i] || "")}" maxlength="24" aria-label="${L("Nombre del jugador", "Player name")}">
+      ${clsOpts(i)}
+      <div class="rul-slot${spinning ? " spin" : ""}">${g ? `<img src="cards/${g.s}.webp" alt="${esc(N(g))}">` : `<span class="face spr-g" style="${pos(G[(i * 13) % G.length].i, DATA.gc, DATA.gr)}"></span>`}</div>
+      ${g ? `<h3>${esc(N(g))}</h3><p class="muted">${esc(t(g.cls))} · tier ${g.tier || "?"}</p>
+        <p class="rul-goal"><span class="gi" aria-hidden="true">${gl.ico}</span> ${L("Meta", "Goal")}: <b>${L(gl.es, gl.en)}</b></p>
+        <div class="meta-build">${p.items.map(id => `<span class="mb-it" title="${esc(iName(IBY[id]))}"><span ${icAttr(IBY[id])}></span></span>`).join("")}</div>
+        <div class="chips"><button class="chip" type="button" data-rulbuild="${i}">${L("Abrir en el Creador", "Open in Build maker")}</button><button class="chip" type="button" data-slug="${g.s}" data-go="god">${L("Ver su ficha", "See god")}</button></div>` : `<p class="muted">${L("Gira la ruleta", "Spin it")}</p>`}
+    </div>`; };
+  let duo = "";
+  if (res && n === 2) { const a = bySlug(res.picks[0].g), b = bySlug(res.picks[1].g), chem = rulChem(a, b);
+    const dd = duoOf(a.s, b.s);
+    duo = `<section class="panel rul-duo"><span class="eyebrow">${L("El dúo jocoso", "The silly duo")}</span><h2>${esc(res.duo)}</h2>
+      ${dd ? `<p class="rul-stat">${L(`Juntos en Joust: ganaron <b>${dd[3]} de ${dd[2]}</b> partidas (${Math.round(100 * dd[3] / dd[2])}%), con ${dd[4]} parejas de jugadores distintas.`, `Together in Joust: won <b>${dd[3]} of ${dd[2]}</b> games (${Math.round(100 * dd[3] / dd[2])}%), ${dd[4]} different player pairs.`)}${dd[2] < 15 ? ` <span class="pend">${L("pocas partidas", "few games")}</span>` : ""}</p>` : `<p class="muted">${L("No hay partidas de Joust con estos dos juntos todavía.", "No Joust games together yet.")}</p>`}
+      ${RUL.fitFail ? `<p class="rule">${L("Con esas clases no encontré una dupla que gane seguido en Joust, así que salió al azar.", "No winning duo found for those classes, so it was random.")}</p>` : ""}
+      <p>${chem.length ? L("<b>Química:</b> ", "<b>Chemistry:</b> ") + chem.join(" ") : (dd && duoScore(dd) >= 0.55 ? L(`<b>Química:</b> no tienen un combo escrito en esta página, pero en las partidas les va bien juntos: ustedes descubren por qué.`, "<b>Chemistry:</b> no written combo, but they win together.") : L(`<b>Química:</b> por descubrir. ${esc(N(a))} y ${esc(N(b))} no tienen combo conocido: ustedes lo inventan.`, "<b>Chemistry:</b> to be discovered."))}</p>
+      <p class="rul-reto"><b>${L("Reto", "Challenge")}:</b> ${esc(res.reto)}</p></section>`; }
+  el.innerHTML = `<div class="sec-head"><span class="eyebrow">${L("¿Qué jugamos hoy?", "What do we play today?")}</span><h2>${L("Ruleta de dioses", "God roulette")}</h2>
+      <p>${L("Gira y que la suerte escoja. Cada quien sale con un dios y una meta de build (de las del Creador). En dúo, con «Que combinen» salen dos dioses que ganan seguido juntos en Joust (de partidas reales donde jugaron en el mismo equipo), más un nombre de equipo y un reto.", "Spin and let luck decide.")}</p></div>
+    <div class="chips"><button class="chip" type="button" data-rulfit="1" aria-pressed="${RUL.fit}"${RUL.mode === "duo" ? "" : " hidden"}>${RUL.fit ? L("Que combinen (datos de Joust)", "Must work together (Joust data)") : L("Al azar total", "Fully random")}</button><button class="chip" type="button" data-rulmode="duo" aria-pressed="${RUL.mode === "duo"}">${L("Dúo jocoso", "Silly duo")}</button><button class="chip" type="button" data-rulmode="solo" aria-pressed="${RUL.mode === "solo"}">${L("Solo yo", "Just me")}</button></div>
+    <div class="rul-grid n${n}">${Array.from({ length: n }, (_, i) => card(i)).join("")}</div>
+    <div class="rul-go"><button class="rul-btn" type="button" data-rulspin="1"${spinning ? " disabled" : ""}>${spinning ? L("Girando…", "Spinning…") : res ? L("¡Otra vez!", "Again!") : L("¡Girar!", "Spin!")}</button></div>
+    ${duo}`;
+}
+
 // ---------- Posible meta ----------
 // Pronóstico: winrate en Joust (ajustado por pocas partidas) + cambios del parche al dios + cambios a los objetos que compra.
 const META_CLS = [["Mago", "Magos", "Mages"], ["Asesino", "Asesinos", "Assassins"], ["Guardián", "Tanques", "Tanks"], ["Guerrero", "Guerreros", "Warriors"], ["Cazador", "Cazadores", "Hunters"]];
@@ -1890,7 +1999,7 @@ function renderNovedades() {
 }
 
 // ---------- Vistas ----------
-const VIEWS = [["dioses", "Dioses", "Gods"], ["novedades", "Novedades", "Patch"], ["meta", "Posible meta", "Possible meta"], ["habilidades", "Habilidades", "Abilities"], ["combos", "Combos", "Combos"], ["sinergias", "Sinergias", "Synergies"], ["objetos", "Objetos", "Items"], ["creador", "Creador", "Build maker"], ["calculadora", "Calculadora", "Calculator"], ["chat-rapido", "Chat rápido", "Quick chat"]];
+const VIEWS = [["dioses", "Dioses", "Gods"], ["novedades", "Novedades", "Patch"], ["meta", "Posible meta", "Possible meta"], ["ruleta", "Ruleta", "Roulette"], ["habilidades", "Habilidades", "Abilities"], ["combos", "Combos", "Combos"], ["sinergias", "Sinergias", "Synergies"], ["objetos", "Objetos", "Items"], ["creador", "Creador", "Build maker"], ["calculadora", "Calculadora", "Calculator"], ["chat-rapido", "Chat rápido", "Quick chat"]];
 let view = "dioses";
 function renderViews() {
   $("#views").innerHTML = VIEWS.map(([id, es, en]) => `<button class="view-btn" type="button" data-view="${id}"${id === view ? ' aria-current="page"' : ""}>${L(es, en)}</button>`).join("");
@@ -1904,6 +2013,7 @@ function setView(v, keepHash) {
   if (view === "habilidades") renderHabilidades();
   if (view === "novedades") renderNovedades();
   if (view === "meta") renderMeta();
+  if (view === "ruleta") renderRuleta();
   if (view === "combos") renderCombos();
   if (view === "sinergias") renderSinergias();
   if (view === "objetos") renderObjetos();
@@ -2080,6 +2190,10 @@ document.addEventListener("click", e => {
     return; }
   const ps = t.closest("[data-paso]");
   if (ps) { const i = +ps.dataset.paso; GOLD.paso = ps.closest(".gold-pieces") ? i + 1 : i; if (ps.closest(".gold-pieces")) GOLD.now = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); return; }
+  if (t.closest("[data-rulspin]")) { rulSpin(); return; }
+  if (t.closest("[data-rulfit]")) { RUL.fit = !RUL.fit; saveRul(); renderRuleta(); return; }
+  const rm = t.closest("[data-rulmode]"); if (rm) { RUL.mode = rm.dataset.rulmode; RUL.res = null; saveRul(); renderRuleta(); return; }
+  const rb = t.closest("[data-rulbuild]"); if (rb && RUL.res) { const p = RUL.res.picks[+rb.dataset.rulbuild]; if (p) { BLD.god = p.g; BLD.role = ""; BLD.items = p.items.slice(0, 6); BLD.starter = ""; BLD.slot = null; GOAL = p.goal; saveBld(); setView("creador"); window.scrollTo(0, $(".views").offsetTop); } return; }
   const ac = t.closest("[data-act]");
   if (ac) { const id = ac.dataset.act; if (ACT_ON.has(id)) ACT_ON.delete(id); else ACT_ON.add(id); saveAct();
     const y = window.scrollY; if (view === "calculadora") renderCalc(); else renderBuilder(); window.scrollTo(0, y); return; }
@@ -2136,6 +2250,8 @@ document.addEventListener("change", e => {
   if (e.target.id === "calcRank") { CALC.rank = +e.target.value; calcRefresh(); }
   if (e.target.id === "calcFight") { CALC.fight = e.target.checked; calcRefresh(); }
   if (e.target.id === "calcCrit") { CALC.critMult = +e.target.value; calcRefresh(); }
+  if (e.target.dataset && e.target.dataset.rulcls != null) { RUL.cls[+e.target.dataset.rulcls] = e.target.value; saveRul(); }
+  if (e.target.dataset && e.target.dataset.rulname != null) { RUL.names[+e.target.dataset.rulname] = e.target.value.trim() || `${L("Jugador", "Player")} ${+e.target.dataset.rulname + 1}`; saveRul(); }
   if (e.target.id === "cmpSel") { CALC.cmp = e.target.value; const y = window.scrollY; renderCalc(); window.scrollTo(0, y); }
   if (e.target.id === "rivalQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { CALC.rival = g2.s; try { localStorage.setItem("rival", g2.s); } catch (err) {} const y = window.scrollY; renderCalc(); window.scrollTo(0, y); } }
   if (e.target.id === "calcGodQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { BLD.god = g2.s; BLD.role = ""; BLD.items = []; BLD.starter = ""; const r2 = Object.values(g2.roles)[0]; if (r2 && r2.b && r2.b[r2.meta]) BLD.items = r2.b[r2.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6); saveBld(); renderCalc(); } }

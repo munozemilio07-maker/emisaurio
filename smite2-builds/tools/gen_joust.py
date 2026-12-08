@@ -250,7 +250,29 @@ def item_tiers():
 ITEM_TIERS=item_tiers()
 from collections import Counter as _C
 print('tiers de objetos:',_C(v['t'] for v in ITEM_TIERS.values()))
-data=dict(patch=STATS_LABEL,item_tiers=ITEM_TIERS,parche_juego=GAME_PATCH,mode='joust',gc=GC,gr=sheet.height//S,ic=IC,ir=sh.height//T,items=I,gods=gods)
+# Duplas: dos dioses en la misma partida con el mismo resultado = mismo equipo (de las descargas con id).
+# Se guarda cuántas parejas de jugadores distintas hay detrás, para no confundir a dos amigos que juegan mucho con una dupla buena.
+def duo_stats():
+    seen={}
+    for d in sorted(glob.glob('joust_new*')):
+        for f in os.listdir(d):
+            k=f[:-5]
+            for m in json.load(open(os.path.join(d,f))):
+                if m['patch'] not in STATS_PATCHES: continue
+                mid,pid=m['id'].split('|',1); seen[(mid,k)]=(m['w'],pid)
+    bym={}
+    for (mid,k),(w,pid) in seen.items(): bym.setdefault(mid,[]).append((k,w,pid))
+    tot={}
+    for v in bym.values():
+        for i in range(len(v)):
+            for j in range(i+1,len(v)):
+                (a,wa,pa),(b,wb,pb)=v[i],v[j]
+                if a==b or wa!=wb: continue
+                key=tuple(sorted((a,b))); t=tot.setdefault(key,[0,0,set()]); t[0]+=1; t[1]+=wa; t[2].add(tuple(sorted((pa,pb))))
+    slug={g['k']:g['s'] for g in gods}
+    return [[slug[a],slug[b],n,w,len(pp)] for (a,b),(n,w,pp) in sorted(tot.items()) if n>=5 and a in slug and b in slug]
+DUOS=duo_stats(); print('duplas con 5+ partidas:',len(DUOS))
+data=dict(patch=STATS_LABEL,duos=DUOS,item_tiers=ITEM_TIERS,parche_juego=GAME_PATCH,mode='joust',gc=GC,gr=sheet.height//S,ic=IC,ir=sh.height//T,items=I,gods=gods)
 json.dump(data,open('data.json','w'),ensure_ascii=False,separators=(',',':'))
 print(len(gods),'dioses',len(ids),'items')
 
