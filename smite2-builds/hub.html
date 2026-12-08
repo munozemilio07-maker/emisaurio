@@ -220,7 +220,8 @@ body.noscroll { overflow: hidden; }
 .rul-team .foes { margin: 8px 0; }
 .rul-code { display: grid; gap: 10px; justify-items: center; margin: 6px 0 10px; }
 .rul-code-mine { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 10px 14px; border: 1px solid var(--gold); background: rgba(232,190,110,.06); }
-.rul-code-mine .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 22px; letter-spacing: .08em; color: var(--gold-hi); }
+.copied { border-color: var(--ok) !important; color: var(--ok) !important; }
+.rul-code-mine .code { user-select: all; -webkit-user-select: all; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 22px; letter-spacing: .08em; color: var(--gold-hi); }
 .rul-code-mine small { flex-basis: 100%; text-align: center; }
 .rul-code-load { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; } .rul-code-load label { color: var(--muted); }
 .rul-code-load .inp { width: 210px; font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em; }
@@ -2302,6 +2303,20 @@ function renderGods() {
   $("#count").textContent = list.length === G.length ? L(`Los ${G.length} dioses`, `All ${G.length} gods`) : L(`${list.length} de ${G.length} dioses`, `${list.length} of ${G.length} gods`);
 }
 
+// Copiar al portapapeles: primero la forma moderna; si el navegador la bloquea (pasa dentro de páginas incrustadas),
+// la forma clásica con un texto escondido; y si nada funciona, deja el texto seleccionado para copiarlo a mano.
+function copyText(text, btn) {
+  const label = btn.dataset.label || btn.textContent; btn.dataset.label = label;
+  const done = () => { btn.textContent = L("¡Copiado!", "Copied!"); btn.classList.add("copied"); setTimeout(() => { btn.textContent = label; btn.classList.remove("copied"); }, 1600); };
+  const legacy = () => {
+    const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; ta.style.top = "0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    if (ok) done(); else { btn.textContent = L("Selecciónalo y cópialo", "Select and copy it"); const code = btn.parentElement && btn.parentElement.querySelector(".code"); if (code) { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } setTimeout(() => { btn.textContent = label; }, 2500); }
+  };
+  try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, legacy); else legacy(); } catch (e) { legacy(); }
+}
 function renderChips() {
   $("#roleChips").innerHTML = [["all", t("Todos")], ...CLASSES.map(c => [c, t(CLASS_PL[c])])]
     .map(([v, l]) => `<button class="chip" type="button" data-role="${v}" aria-pressed="${v === roleFilter}">${l}</button>`).join("");
@@ -2440,12 +2455,8 @@ document.addEventListener("click", e => {
   const foe = t.closest("[data-foe]");
   if (foe) { setFoes(foes.filter(s => s !== foe.dataset.foe)); return; }
   if (t.closest("#foeClear")) { setFoes([]); return; }
-  const cp = t.closest(".copy");
-  if (cp) {
-    const done = () => { cp.textContent = L("Copiada", "Copied"); setTimeout(() => { cp.textContent = L("Copiar lista", "Copy list"); }, 1500); };
-    try { navigator.clipboard.writeText(cp.dataset.copy).then(done, () => { cp.textContent = cp.dataset.copy; }); }
-    catch (err) { cp.textContent = cp.dataset.copy; }
-  }
+  const cp = t.closest("[data-copy]");
+  if (cp) copyText(cp.dataset.copy, cp);
 });
 
 function tryAddFoe(inp, force) {
