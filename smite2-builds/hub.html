@@ -1847,11 +1847,18 @@ function probarHTML() {
     ${resto.length ? `<div class="sits">${resto.map(card).join("")}</div>` : ""}</section>`;
 }
 // ---------- Ruleta: dios al azar y dúo jocoso ----------
-let RUL = { ban: [[], []], hist: [], norep: true, fit: true, mode: "duo", names: ["Jugador 1", "Jugador 2"], cls: ["all", "all"], res: null, spinning: false };
-try { const sv = JSON.parse(localStorage.getItem("ruleta") || "null"); if (sv) { if (Array.isArray(sv.names)) RUL.names = sv.names.slice(0, 2); if (Array.isArray(sv.cls)) RUL.cls = sv.cls.slice(0, 2); if (sv.mode) RUL.mode = sv.mode; if (sv.fit === false) RUL.fit = false; if (Array.isArray(sv.ban)) RUL.ban = [sv.ban[0] || [], sv.ban[1] || []]; if (Array.isArray(sv.hist)) RUL.hist = sv.hist.slice(-12); if (sv.norep === false) RUL.norep = false; } } catch (e) {}
+let RUL = { ban: [[], []], hist: [], norep: true, fit: true, mode: "duo", names: ["Pilinsillo", "Mukencio"], cls: ["all", "all"], res: null, spinning: false };
+try { const sv = JSON.parse(localStorage.getItem("ruleta") || "null"); if (sv) { if (Array.isArray(sv.names)) RUL.names = sv.names.slice(0, 2).map((x, i) => /^Jugador \d$/.test(x || "") ? ["Pilinsillo", "Mukencio"][i] : x); if (Array.isArray(sv.cls)) RUL.cls = sv.cls.slice(0, 2); if (sv.mode) RUL.mode = sv.mode; if (sv.fit === false) RUL.fit = false; if (Array.isArray(sv.ban)) RUL.ban = [sv.ban[0] || [], sv.ban[1] || []]; if (Array.isArray(sv.hist)) RUL.hist = sv.hist.slice(-12); if (sv.norep === false) RUL.norep = false; } } catch (e) {}
 const saveRul = () => { try { localStorage.setItem("ruleta", JSON.stringify({ names: RUL.names, cls: RUL.cls, mode: RUL.mode, fit: RUL.fit, ban: RUL.ban, hist: RUL.hist, norep: RUL.norep })); } catch (e) {} };
-const RUL_A = ["Los Tacos", "Los Titanes", "Los Compadres", "Los Gemelos", "Los Chamacos", "Los Patrones", "Los Desvelados", "Los Primos", "Los Sabrosos", "Los Inmortales"];
-const RUL_B = ["del Olimpo", "Furiosos", "de la Jungla", "sin Maná", "del Asgard", "Malvados", "de Medianoche", "con Hambre", "del Inframundo", "Sin Frenos"];
+// Nombres de dúo: frases y memes mexicanos clásicos.
+const RUL_DUOS = [
+  "Los Ya Merito", "Los Ahorita Vengo", "Los Ya Valió Queso", "Los Ni Modo", "Los Chale",
+  "Los Se Me Chispoteó", "Los Sin Querer Queriendo", "Los No Contaban con Mi Astucia", "Los Eso, Eso, Eso", "Los Síganme los Buenos",
+  "Los Chavorrucos del Olimpo", "Los Godínez del Inframundo", "Los Fifís de la Jungla", "Los Mirreyes de Asgard", "Los Rifados del Nilo",
+  "Los Tlacoyos Legendarios", "Los de la Torta de Tamal", "Los Michis Divinos", "Los Que No Leen el Chat", "Los de 'Al Rato Me Conecto'",
+  "Los Bien Mamalones", "Los Que Se Avientan", "Los de 'Una y Nos Vamos'", "Los Compas del Ingeniero", "Los Del 'Échale Ganas'",
+  "Los Que Ya Nomás Están Jugando", "Los del Tamal Oaxaqueño", "Los Cuates de la Esquina", "Los Gansitos del Olimpo", "Los Que Sí Pagan la Pizza",
+];
 const RUL_RETOS = [
   "Peleen siempre juntos: nadie entra solo a una pelea.",
   "Solo se vale hablar con el chat rápido (VGS).",
@@ -1902,7 +1909,7 @@ function rulSpin() {
   if (n === 2 && RUL.fit) { const pr = rulPickDuo(); if (pr) picks = pr; else RUL.fitFail = true; }
   for (let i = picks.length; i < n; i++) { const pool = rulPool(i).filter(g => !picks.includes(g)); if (!pool.length) return; picks.push(rnd(pool)); }
   const res = picks.map(g => { const goal = rulGoal(g); BLD.god = g.s; BLD.role = ""; const r = Object.values(g.roles)[0]; return { g: g.s, goal: goal.id, items: goalBuild(g, r, goal.id).items }; });
-  RUL.res = { picks: res, duo: rnd(RUL_A) + " " + rnd(RUL_B), reto: rnd(RUL_RETOS) };
+  RUL.res = { picks: res, duo: rnd(RUL_DUOS), reto: rnd(RUL_RETOS) };
   RUL.hist = RUL.hist.filter(x => !res.some(p => p.g === x)).concat(res.map(p => p.g)).slice(-12); saveRul();
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) { renderRuleta(); return; }
@@ -2265,7 +2272,7 @@ document.addEventListener("change", e => {
   if (e.target.id === "calcCrit") { CALC.critMult = +e.target.value; calcRefresh(); }
   if (e.target.dataset && e.target.dataset.rulban != null) { const i = +e.target.dataset.rulban, v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2 && !RUL.ban[i].includes(g2.s)) { RUL.ban[i].push(g2.s); saveRul(); renderRuleta(); const d = rulBanBox(i); if (d) { d.open = true; const inp = d.querySelector("input"); if (inp) inp.focus(); } } }
   if (e.target.dataset && e.target.dataset.rulcls != null) { RUL.cls[+e.target.dataset.rulcls] = e.target.value; saveRul(); }
-  if (e.target.dataset && e.target.dataset.rulname != null) { RUL.names[+e.target.dataset.rulname] = e.target.value.trim() || `${L("Jugador", "Player")} ${+e.target.dataset.rulname + 1}`; saveRul(); }
+  if (e.target.dataset && e.target.dataset.rulname != null) { RUL.names[+e.target.dataset.rulname] = e.target.value.trim() || ["Pilinsillo", "Mukencio"][+e.target.dataset.rulname]; saveRul(); }
   if (e.target.id === "cmpSel") { CALC.cmp = e.target.value; const y = window.scrollY; renderCalc(); window.scrollTo(0, y); }
   if (e.target.id === "rivalQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { CALC.rival = g2.s; try { localStorage.setItem("rival", g2.s); } catch (err) {} const y = window.scrollY; renderCalc(); window.scrollTo(0, y); } }
   if (e.target.id === "calcGodQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { BLD.god = g2.s; BLD.role = ""; BLD.items = []; BLD.starter = ""; const r2 = Object.values(g2.roles)[0]; if (r2 && r2.b && r2.b[r2.meta]) BLD.items = r2.b[r2.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6); saveBld(); renderCalc(); } }
