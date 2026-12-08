@@ -218,6 +218,13 @@ body.noscroll { overflow: hidden; }
 .rul-mate-g { display: grid; justify-items: center; gap: 4px; padding: 6px 4px; background: var(--void); border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; text-align: center; }
 .rul-mate-g .face { width: 56px; height: 56px; } .rul-mate-g:hover { border-color: var(--gold-deep); } .rul-mate-g.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
 .rul-team .foes { margin: 8px 0; }
+.rul-code { display: grid; gap: 10px; justify-items: center; margin: 6px 0 10px; }
+.rul-code-mine { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 10px 14px; border: 1px solid var(--gold); background: rgba(232,190,110,.06); }
+.rul-code-mine .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 22px; letter-spacing: .08em; color: var(--gold-hi); }
+.rul-code-mine small { flex-basis: 100%; text-align: center; }
+.rul-code-load { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; } .rul-code-load label { color: var(--muted); }
+.rul-code-load .inp { width: 210px; font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em; }
+.code-err { flex-basis: 100%; text-align: center; color: var(--ember); font-size: 14px; }
 .rul-go { display: flex; justify-content: center; margin: 6px 0 18px; }
 .rul-btn { font-family: var(--font-head); font-size: 22px; letter-spacing: .12em; text-transform: uppercase; padding: 14px 40px; color: #1a1206; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); border: 0; cursor: pointer; box-shadow: 0 6px 24px rgba(232,190,110,.3); }
 .rul-btn:disabled { opacity: .6; cursor: default; }
@@ -1279,7 +1286,7 @@ function goldMiniHTML(items, st, kind, role) {
     <button class="chip" type="button" data-goldbuild="${kind}" data-goldrole="${role}">${L("Usarlo con mi oro en el Creador", "Use it with my gold in the Build maker")}</button></details>`;
 }
 function closeShop() { if (!BLD.open) return; BLD.open = false; BLD.slot = null; BLD.ghost = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); }
-document.addEventListener("keydown", e => { if (e.key === "Escape" && BLD.open) closeShop(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && BLD.open) closeShop(); if (e.key === "Enter" && e.target.id === "rulCodeIn") { RUL.codeErr = !rulLoadCode(e.target.value); renderRuleta(); } });
 function bldActive() { return BLD.slot != null && BLD.slot >= 0 && BLD.slot < 6 ? Math.min(BLD.slot, BLD.items.length) : (BLD.items.length < 6 ? BLD.items.length : -1); }
 function renderBuilder() {
   const el = $("#v-creador");
@@ -1957,13 +1964,48 @@ function rulChem(a, b) {
   return out;
 }
 function rulGoal(g) { const ok = GOALS.filter(x => x.id !== "gojo" || godMain(g) === "int"); return rnd(ok); }
+// La build de la ruleta se calcula igual en cualquier dispositivo: sin inicial elegido a mano y con crítico ×1.5.
+function rulBuildFor(g, goalId) {
+  const keep = { god: BLD.god, role: BLD.role, starter: BLD.starter }, cm = CALC.critMult;
+  BLD.god = g.s; BLD.role = ""; BLD.starter = ""; CALC.critMult = 1.5;
+  const items = goalBuild(g, Object.values(g.roles)[0], goalId).items;
+  Object.assign(BLD, keep); CALC.critMult = cm;
+  return { g: g.s, goal: goalId, items };
+}
+// ---- Código para compartir el resultado ----
+// 13 caracteres en base 36: dios 1 (2) + meta 1 (1) + dios 2 (2) + meta 2 (1) + nombre de dúo (2) + reto (1) + compañero (2) + verificación (2).
+// Los dioses van por su lugar en la lista alfabética; la verificación detecta si la lista cambió (por ejemplo, un dios nuevo).
+const B36 = (n, w) => n.toString(36).toUpperCase().padStart(w, "0");
+const rulSlugs = () => G.map(g => g.s).sort();
+const rulCheck = slugs => B36(slugs.join("|").split("").reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1296, 7), 2);
+function rulCode(res) {
+  const SL = rulSlugs(), gi = s0 => s0 ? B36(SL.indexOf(s0), 2) : "ZZ", go = id => id ? B36(GOALS.findIndex(x => x.id === id), 1) : "Z";
+  const p = res.picks, a = p[0], b = p[1];
+  const used = [a.g, b ? b.g : "", RUL.mate || ""];
+  const raw = gi(a.g) + go(a.goal) + gi(b && b.g) + go(b && b.goal) + B36(Math.max(0, RUL_DUOS.indexOf(res.duo)), 2) + B36(Math.max(0, RUL_RETOS.indexOf(res.reto)), 1) + gi(RUL.mate) + rulCheck(used);
+  return raw.slice(0, 4) + "-" + raw.slice(4, 8) + "-" + raw.slice(8);
+}
+function rulDecode(code) {
+  const raw = (code || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); if (raw.length !== 13) return null;
+  const SL = rulSlugs(), god = x => x === "ZZ" ? "" : SL[parseInt(x, 36)], goal = x => x === "Z" ? "" : (GOALS[parseInt(x, 36)] || {}).id;
+  const a = god(raw.slice(0, 2)), ga = goal(raw[2]), b = god(raw.slice(3, 5)), gb = goal(raw[5]);
+  const duo = RUL_DUOS[parseInt(raw.slice(6, 8), 36)], reto = RUL_RETOS[parseInt(raw[8], 36)], mate = god(raw.slice(9, 11));
+  if (!a || !ga || (raw.slice(3, 5) !== "ZZ" && (!b || !gb)) || raw.slice(11) !== rulCheck([a, b || "", mate || ""])) return null;
+  return { a, ga, b, gb, duo: duo || RUL_DUOS[0], reto: reto || RUL_RETOS[0], mate: mate || "" };
+}
+function rulLoadCode(code) {
+  const d = rulDecode(code); if (!d) return false;
+  RUL.mode = d.b ? "duo" : "solo"; RUL.mate = d.mate;
+  const picks = [rulBuildFor(bySlug(d.a), d.ga)]; if (d.b) picks.push(rulBuildFor(bySlug(d.b), d.gb));
+  RUL.res = { picks, duo: d.duo, reto: d.reto, shared: true }; saveRul(); return true;
+}
 function rulSpin() {
   if (RUL.spinning) return;
   const n = RUL.mode === "duo" ? 2 : 1; let picks = [];
   RUL.fitFail = false;
   if (n === 2 || RUL.mate) { const pr = rulPickTeam(n); if (pr) picks = pr; else RUL.fitFail = true; }
   for (let i = picks.length; i < n; i++) { const pool = rulPool(i).filter(g => !picks.includes(g)); if (!pool.length) return; picks.push(rnd(pool)); }
-  const res = picks.map(g => { const goal = rulGoal(g); BLD.god = g.s; BLD.role = ""; const r = Object.values(g.roles)[0]; return { g: g.s, goal: goal.id, items: goalBuild(g, r, goal.id).items }; });
+  const res = picks.map(g => rulBuildFor(g, rulGoal(g).id));
   RUL.res = { picks: res, duo: rnd(RUL_DUOS), reto: rnd(RUL_RETOS) };
   RUL.hist = RUL.hist.filter(x => !res.some(p => p.g === x)).concat(res.map(p => p.g)).slice(-12); saveRul();
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1998,6 +2040,7 @@ function renderRuleta(spinning) {
         <div class="chips"><button class="chip" type="button" data-rulburn="${i}">${L("Ya lo quemé, otro", "Burned out, another")}</button><button class="chip" type="button" data-rulbuild="${i}">${L("Abrir en el Creador", "Open in Build maker")}</button><button class="chip" type="button" data-slug="${g.s}" data-go="god">${L("Ver su ficha", "See god")}</button></div>` : `<p class="muted">${L("Gira la ruleta", "Spin it")}</p>`}
     </div>`; };
   let duo = "";
+  if (res && res.shared) duo += `<p class="rule">${L("Este resultado lo cargaste de un código. Usa «Abrir en el Creador» en tu dios para ver su build completa y su plan de oro.", "Loaded from a code.")}</p>`;
   const mateG = bySlug(RUL.mate);
   let team3 = "";
   if (res && mateG) { const ours = res.picks.map(p => bySlug(p.g)), all = ours.concat([mateG]);
@@ -2028,6 +2071,11 @@ function renderRuleta(spinning) {
         <div id="rulMateGrid" class="rul-mate-grid">${rulMateGrid()}</div></div>` : ""}
     </div>
     <div class="rul-grid n${n}">${Array.from({ length: n }, (_, i) => card(i)).join("")}</div>
+    <div class="rul-code">
+      ${res ? `<div class="rul-code-mine"><span class="eyebrow">${L("Código de este resultado", "Code for this result")}</span><b class="code">${rulCode(res)}</b><button class="chip" type="button" data-copy="${rulCode(res)}">${L("Copiar código", "Copy code")}</button><small class="muted">${L("Pásaselo a tu compa: al ponerlo le sale lo mismo, con las mismas builds.", "Share it: it loads the same result and builds.")}</small></div>` : ""}
+      <div class="rul-code-load"><label for="rulCodeIn">${L("¿Te pasaron un código?", "Got a code?")}</label><input id="rulCodeIn" class="inp" placeholder="XXXX-XXXX-XXXXX" maxlength="20" autocomplete="off" spellcheck="false"><button class="chip" type="button" data-rulcode="1">${L("Cargar", "Load")}</button>
+        ${RUL.codeErr ? `<span class="code-err">${L("Ese código no funciona: revisa que esté completo, o la página cambió desde que se hizo.", "That code doesn't work.")}</span>` : ""}</div>
+    </div>
     <div class="rul-go"><button class="rul-btn" type="button" data-rulspin="1"${spinning ? " disabled" : ""}>${spinning ? L("Girando…", "Spinning…") : res ? L("¡Otra vez!", "Again!") : L("¡Girar!", "Spin!")}</button></div>
     ${team3}${duo}`;
 }
@@ -2325,7 +2373,8 @@ document.addEventListener("click", e => {
     return; }
   const ps = t.closest("[data-paso]");
   if (ps) { const i = +ps.dataset.paso; GOLD.paso = ps.closest(".gold-pieces") ? i + 1 : i; if (ps.closest(".gold-pieces")) GOLD.now = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); return; }
-  if (t.closest("[data-rulspin]")) { rulSpin(); return; }
+  if (t.closest("[data-rulspin]")) { RUL.codeErr = false; rulSpin(); return; }
+  if (t.closest("[data-rulcode]")) { const v = (document.getElementById("rulCodeIn") || {}).value || ""; RUL.codeErr = !rulLoadCode(v); renderRuleta(); return; }
   if (t.closest("[data-rulmateopen]")) { RUL.mateOpen = !RUL.mateOpen; renderRuleta(); if (RUL.mateOpen) { const q = document.getElementById("rulMateQ"); if (q) q.focus({ preventScroll: true }); } return; }
   const mc = t.closest("[data-rulmatecls]"); if (mc) { RUL.mateCls = mc.dataset.rulmatecls; document.querySelectorAll("[data-rulmatecls]").forEach(b => b.setAttribute("aria-pressed", b === mc)); const gr = document.getElementById("rulMateGrid"); if (gr) gr.innerHTML = rulMateGrid(); return; }
   const mg = t.closest("[data-rulmate]"); if (mg) { RUL.mate = mg.dataset.rulmate; RUL.mateOpen = false; RUL.res = null; saveRul(); renderRuleta(); return; }
