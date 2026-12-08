@@ -225,6 +225,8 @@ body.noscroll { overflow: hidden; }
 .rul-code-load { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; } .rul-code-load label { color: var(--muted); }
 .rul-code-load .inp { width: 210px; font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em; }
 .code-err { flex-basis: 100%; text-align: center; color: var(--ember); font-size: 14px; }
+.rul-asp { display: grid; gap: 2px; padding: 6px 10px; border: 1px solid var(--line); background: var(--void); font-size: 14px; max-width: 300px; }
+.rul-asp.on { border-color: var(--gold); } .rul-asp.on b { color: var(--gold); } .rul-asp small { color: var(--muted); font-size: 12px; line-height: 1.35; }
 .rul-go { display: flex; justify-content: center; margin: 6px 0 18px; }
 .rul-btn { font-family: var(--font-head); font-size: 22px; letter-spacing: .12em; text-transform: uppercase; padding: 14px 40px; color: #1a1206; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); border: 0; cursor: pointer; box-shadow: 0 6px 24px rgba(232,190,110,.3); }
 .rul-btn:disabled { opacity: .6; cursor: default; }
@@ -1965,12 +1967,28 @@ function rulChem(a, b) {
 }
 function rulGoal(g) { const ok = GOALS.filter(x => x.id !== "gojo" || godMain(g) === "int"); return rnd(ok); }
 // La build de la ruleta se calcula igual en cualquier dispositivo: sin inicial elegido a mano y con crítico ×1.5.
+// ¿Con aspecto o sin aspecto? Lo que mejor le va en Joust (victorias acercadas a 50% cuando hay pocas partidas).
+function rulAspect(g) {
+  const shr = (wr, n) => (wr / 100 * n + 0.5 * 20) / (n + 20);
+  const R = g.roles;
+  if (R.asp && R.base) {
+    const a = shr(R.asp.wr || 50, R.asp.n || 0), b = shr(R.base.wr || 50, R.base.n || 0), name = L(R.asp.var.es, R.asp.var.e);
+    const use = a > b + 0.01;
+    return { use, role: use ? "asp" : "base", name, why: L(`Con aspecto gana ${Math.round(R.asp.wr)}% (${R.asp.n} partidas); sin aspecto ${Math.round(R.base.wr)}% (${R.base.n}).`, `With aspect ${Math.round(R.asp.wr)}% (${R.asp.n}); without ${Math.round(R.base.wr)}% (${R.base.n}).`) };
+  }
+  const r = Object.values(R)[0], ai = r && r.asp;
+  if (ai && ai.e) {
+    const n = r.n || 0, na = Math.round(n * (ai.p || 0) / 100), use = na >= 10 && shr(ai.w || 50, na) > shr(ai.nw || 50, n - na) + 0.01;
+    return { use, role: Object.keys(R)[0], name: L(ai.es || ai.e, ai.e), why: na < 10 ? L(`Casi nadie lo usa en Joust (${ai.p || 0}% de sus partidas): sin datos para recomendarlo.`, `Rarely used in Joust (${ai.p || 0}%).`) : L(`Con aspecto gana ${ai.w}% (${na} partidas); sin aspecto ${ai.nw}%.`, `With aspect ${ai.w}% (${na}); without ${ai.nw}%.`) };
+  }
+  return { use: false, role: Object.keys(R)[0], name: "", why: L("Sin datos de aspecto en Joust.", "No aspect data in Joust.") };
+}
 function rulBuildFor(g, goalId) {
-  const keep = { god: BLD.god, role: BLD.role, starter: BLD.starter }, cm = CALC.critMult;
-  BLD.god = g.s; BLD.role = ""; BLD.starter = ""; CALC.critMult = 1.5;
-  const items = goalBuild(g, Object.values(g.roles)[0], goalId).items;
+  const keep = { god: BLD.god, role: BLD.role, starter: BLD.starter }, cm = CALC.critMult, asp = rulAspect(g);
+  BLD.god = g.s; BLD.role = asp.role; BLD.starter = ""; CALC.critMult = 1.5;
+  const items = goalBuild(g, g.roles[asp.role] || Object.values(g.roles)[0], goalId).items;
   Object.assign(BLD, keep); CALC.critMult = cm;
-  return { g: g.s, goal: goalId, items };
+  return { g: g.s, goal: goalId, items, role: asp.role };
 }
 // ---- Código para compartir el resultado ----
 // 13 caracteres en base 36: dios 1 (2) + meta 1 (1) + dios 2 (2) + meta 2 (1) + nombre de dúo (2) + reto (1) + compañero (2) + verificación (2).
@@ -2036,6 +2054,7 @@ function renderRuleta(spinning) {
       <div class="rul-slot${spinning ? " spin" : ""}">${g ? `<img src="cards/${g.s}.webp" alt="${esc(N(g))}">` : `<span class="face spr-g" style="${pos(G[(i * 13) % G.length].i, DATA.gc, DATA.gr)}"></span>`}</div>
       ${g ? `<h3>${esc(N(g))}</h3><p class="muted">${esc(t(g.cls))} · tier ${g.tier || "?"}</p>
         <p class="rul-goal"><span class="gi" aria-hidden="true">${gl.ico}</span> ${L("Meta", "Goal")}: <b>${L(gl.es, gl.en)}</b></p>
+        ${(() => { const as = rulAspect(g); return as.name ? `<p class="rul-asp ${as.use ? "on" : ""}" title="${esc(as.why)}"><b>${as.use ? L("Con aspecto", "With aspect") : L("Sin aspecto", "No aspect")}</b>${as.use ? `: ${esc(as.name)}` : ""}<small>${esc(as.why)}</small></p>` : `<p class="rul-asp"><small>${esc(as.why)}</small></p>`; })()}
         <div class="meta-build">${p.items.map(id => `<span class="mb-it" title="${esc(iName(IBY[id]))}"><span ${icAttr(IBY[id])}></span></span>`).join("")}</div>
         <div class="chips"><button class="chip" type="button" data-rulburn="${i}">${L("Ya lo quemé, otro", "Burned out, another")}</button><button class="chip" type="button" data-rulbuild="${i}">${L("Abrir en el Creador", "Open in Build maker")}</button><button class="chip" type="button" data-slug="${g.s}" data-go="god">${L("Ver su ficha", "See god")}</button></div>` : `<p class="muted">${L("Gira la ruleta", "Spin it")}</p>`}
     </div>`; };
@@ -2384,7 +2403,7 @@ document.addEventListener("click", e => {
   const bn = t.closest("[data-rulburn]"); if (bn && RUL.res) { const i = +bn.dataset.rulburn, p = RUL.res.picks[i]; if (p && !RUL.ban[i].includes(p.g)) RUL.ban[i].push(p.g); saveRul(); rulSpin(); return; }
   if (t.closest("[data-rulfit]")) { RUL.fit = !RUL.fit; saveRul(); renderRuleta(); return; }
   const rm = t.closest("[data-rulmode]"); if (rm) { RUL.mode = rm.dataset.rulmode; RUL.res = null; saveRul(); renderRuleta(); return; }
-  const rb = t.closest("[data-rulbuild]"); if (rb && RUL.res) { const p = RUL.res.picks[+rb.dataset.rulbuild]; if (p) { BLD.god = p.g; BLD.role = ""; BLD.items = p.items.slice(0, 6); BLD.starter = ""; BLD.slot = null; GOAL = p.goal; saveBld(); setView("creador"); window.scrollTo(0, $(".views").offsetTop); } return; }
+  const rb = t.closest("[data-rulbuild]"); if (rb && RUL.res) { const p = RUL.res.picks[+rb.dataset.rulbuild]; if (p) { BLD.god = p.g; BLD.role = p.role || ""; BLD.items = p.items.slice(0, 6); BLD.starter = ""; BLD.slot = null; GOAL = p.goal; saveBld(); setView("creador"); window.scrollTo(0, $(".views").offsetTop); } return; }
   const ac = t.closest("[data-act]");
   if (ac) { const id = ac.dataset.act; if (ACT_ON.has(id)) ACT_ON.delete(id); else ACT_ON.add(id); saveAct();
     const y = window.scrollY; if (view === "calculadora") renderCalc(); else renderBuilder(); window.scrollTo(0, y); return; }
