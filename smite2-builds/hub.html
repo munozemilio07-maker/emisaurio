@@ -239,6 +239,23 @@ body.noscroll { overflow: hidden; }
 .rul-own-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; max-height: 320px; overflow: auto; }
 .rul-own-g { display: grid; justify-items: center; gap: 3px; padding: 5px 3px; background: var(--void); border: 1px solid var(--gold-deep); color: var(--ink); font: inherit; font-size: 11px; cursor: pointer; }
 .rul-own-g .face { width: 46px; height: 46px; } .rul-own-g.off { opacity: .35; border-color: var(--line); filter: grayscale(1); } .rul-own-g.off span { text-decoration: line-through; }
+.team-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+.team-slot { display: grid; gap: 6px; justify-items: center; padding: 12px; background: var(--stone); border: 1px solid var(--line); } .team-slot.on { border-color: var(--gold); }
+.team-face { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 10px; background: var(--void); border: 1px dashed var(--gold-deep); color: var(--ink); font: inherit; cursor: pointer; }
+.team-face .face { width: 72px; height: 72px; } .team-face b { font-family: var(--font-head); color: var(--gold); font-size: 18px; } .team-face small { color: var(--muted); }
+.team-face .plus { font-size: 40px; color: var(--gold-deep); line-height: 1; }
+.team-foes { display: grid; gap: 6px; margin-bottom: 12px; }
+.team-pick { display: grid; gap: 8px; margin-bottom: 14px; padding: 12px; border: 1px solid var(--gold-deep); background: var(--stone); } .team-pick .inp { flex: 1; min-width: 180px; }
+.rul-mate-g.used { opacity: .3; cursor: default; }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.team-grid > .panel, .team-grid + .panel { display: block; align-self: start; }
+.team-chain .face { width: 40px; height: 40px; flex: none; border: 1px solid var(--gold-deep); } .team-chain li b { color: var(--gold); }
+.team-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; } .team-list li { display: flex; gap: 8px; align-items: baseline; }
+.team-list li.ok > span:first-child { color: var(--ok); } .team-list li.bad > span:first-child, .team-list li.bad { color: var(--ember); }
+.team-chain { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; counter-reset: ch; }
+.team-chain li { display: flex; gap: 10px; align-items: center; } .team-chain li span { display: grid; } .team-chain small { color: var(--muted); }
+.team-builds { display: grid; gap: 8px; margin: 8px 0; } .team-b { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; } .team-b > b { min-width: 110px; }
+.mb-it.dup .ic, .mb-it.dup span { box-shadow: 0 0 0 2px var(--gold); }
 .rul-go { display: flex; justify-content: center; margin: 6px 0 18px; }
 .rul-btn { font-family: var(--font-head); font-size: 22px; letter-spacing: .12em; text-transform: uppercase; padding: 14px 40px; color: #1a1206; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); border: 0; cursor: pointer; box-shadow: 0 6px 24px rgba(232,190,110,.3); }
 .rul-btn:disabled { opacity: .6; cursor: default; }
@@ -547,6 +564,7 @@ footer p { max-width: 90ch; }
  <section class="gut hall" id="v-novedades" hidden></section>
  <section class="gut hall" id="v-meta" hidden></section>
  <section class="gut hall" id="v-ruleta" hidden></section>
+ <section class="gut hall" id="v-equipo" hidden></section>
  <section class="gut hall" id="v-habilidades" hidden></section>
  <section class="gut hall" id="v-combos" hidden></section>
  <section class="gut hall" id="v-sinergias" hidden></section>
@@ -2169,7 +2187,108 @@ function renderRuleta(spinning) {
     </div>
     ${RUL.empty ? `<p class="rule" style="text-align:center">${L(`A ${esc(RUL.empty)} no le queda ningún dios que pueda salir: revisa «Sus dioses», «Ya los quemé», la clase o apaga «No repetir los últimos 12».`, "No god left for that player.")}</p>` : ""}
     <div class="rul-go"><button class="rul-btn" type="button" data-rulspin="1"${spinning ? " disabled" : ""}>${spinning ? L("Girando…", "Spinning…") : res ? L("¡Otra vez!", "Again!") : L("¡Girar!", "Spin!")}</button></div>
+    ${res ? `<div class="chips" style="justify-content:center"><button class="chip" type="button" data-rulteam="1">${L("Planear este equipo", "Plan this team")}</button></div>` : ""}
     ${team3}${duo}`;
+}
+
+// ---------- Equipo: planear la partida de 3 ----------
+let TEAM = { gods: ["", "", ""], pick: null, q: "" };
+try { const sv = JSON.parse(localStorage.getItem("equipo") || "null"); if (sv && Array.isArray(sv.gods)) TEAM.gods = [0, 1, 2].map(i => bySlug(sv.gods[i]) ? sv.gods[i] : ""); } catch (e) {}
+const saveTeam = () => { try { localStorage.setItem("equipo", JSON.stringify({ gods: TEAM.gods })); } catch (e) {} };
+const HARD_CC = ["stun", "root", "desplaza", "silencio", "otro_control"];
+const CC_ES = { stun: L("aturde", "stuns"), root: L("enraíza", "roots"), desplaza: L("mueve", "displaces"), silencio: L("silencia", "silences"), otro_control: L("controla", "controls"), slow: L("ralentiza", "slows") };
+const ANTIHEAL_BY = { aa: "toxic-blade", phys: "brawlers-beat-stick", mage: "divine-ruin", tank: "stygian-anchor" };
+function teamRole(g) { const a = rulAspect(g); return g.roles[a.role] || Object.values(g.roles)[0]; }
+function teamBuild(g) { const r = teamRole(g); return r && !r.nodata && r.b && r.b[r.meta] ? r.b[r.meta].map(x => x[0]).filter(id => IBY[id]).slice(0, 6) : []; }
+function teamCC(g) { return ABILS.filter(a => a.dios === g.s && a.ranura !== "P").map(a => ({ a, cc: (a.efectos || []).filter(e => HARD_CC.includes(e) || e === "slow") })).filter(x => x.cc.length); }
+function teamPickGrid() {
+  const q = norm(TEAM.q || ""), taken = new Set(TEAM.gods.concat(foes));
+  return G.filter(g => !q || norm(g.n).includes(q) || norm(g.e).includes(q)).sort((a, b) => N(a).localeCompare(N(b), lang))
+    .map(g => `<button class="rul-mate-g${taken.has(g.s) ? " used" : ""}" type="button" data-teampick="${g.s}"${taken.has(g.s) ? " disabled" : ""}>${face(g)}<span>${esc(N(g))}</span></button>`).join("");
+}
+function renderEquipo() {
+  const el = $("#v-equipo"), names = [RUL.names[0] || "Pilinsillo", RUL.names[1] || "Mukencio", L("Compañero random", "Random teammate")];
+  const T = TEAM.gods.map(bySlug), have = T.filter(Boolean);
+  const slot = (i) => { const g = T[i]; return `<div class="team-slot${TEAM.pick && TEAM.pick.k === "m" && TEAM.pick.i === i ? " on" : ""}">
+      <span class="eyebrow">${esc(names[i])}</span>
+      <button class="team-face" type="button" data-teamslot="m|${i}" aria-label="${L("Elegir dios", "Pick god")}">${g ? `${face(g)}<b>${esc(N(g))}</b><small>${esc(t(g.cls))} · ${g.dmg === "M" ? L("mágico", "magical") : L("físico", "physical")}</small>` : `<span class="plus">+</span><small>${L("Elegir dios", "Pick god")}</small>`}</button>
+      ${g ? `<button class="chip" type="button" data-teamclear="${i}">${L("Quitar", "Clear")}</button>` : ""}</div>`; };
+  const picker = TEAM.pick ? `<div class="team-pick"><div class="picker-row"><span class="eyebrow">${TEAM.pick.k === "m" ? L(`Dios de ${names[TEAM.pick.i]}`, `God for ${names[TEAM.pick.i]}`) : L("Agregar rival", "Add enemy")}</span>
+      <input id="teamQ" class="inp" type="search" placeholder="${L("Buscar dios…", "Search god…")}" value="${esc(TEAM.q)}" autocomplete="off"><button class="chip" type="button" data-teamclose="1">${L("Cerrar", "Close")}</button></div>
+      <div id="teamGrid" class="rul-mate-grid">${teamPickGrid()}</div></div>` : "";
+  const E = foes.map(bySlug).filter(Boolean);
+  let body = "";
+  if (have.length >= 2) {
+    // 1) Composición
+    const cls = have.map(g => g.cls), dupCls = [...new Set(cls.filter((c, i) => cls.indexOf(c) !== i))];
+    const front = have.filter(g => FRONT.has(g.cls)), nP = have.filter(g => g.dmg !== "M").length, nM = have.length - nP;
+    const comp = [];
+    comp.push(front.length ? [true, L(`Al frente: ${front.map(g => esc(N(g))).join(" y ")}.`, `Frontline: ${front.map(g => esc(N(g))).join(", ")}.`)] : [false, L("Nadie aguanta al frente: el primero que entre se muere. Que alguien sea guardián o guerrero.", "No frontline.")]);
+    comp.push(nP && nM ? [true, L(`Daño mezclado: ${nP} físico${nP > 1 ? "s" : ""} y ${nM} mágico${nM > 1 ? "s" : ""}. Al rival no le basta un tipo de protección.`, `Mixed damage: ${nP} physical, ${nM} magical.`)] : [false, L(`Todo el daño es ${nM ? "mágico" : "físico"}: con comprar protección ${nM ? "mágica" : "física"} el rival los apaga.`, "All damage is one type.")]);
+    comp.push(dupCls.length ? [false, L(`Repiten clase (${dupCls.map(c => esc(t(c))).join(", ")}): les puede faltar algo.`, `Repeated class: ${dupCls.join(", ")}.`)] : [true, L("Cada quien una clase distinta.", "All different classes.")]);
+    if (have.filter(g => g.cls === "Cazador").length > 1) comp.push([false, L("Dos cazadores: puro ADC, nadie aguanta ni controla.", "Two hunters.")]);
+    // 2) Control
+    const ccRows = have.map(g => ({ g, list: teamCC(g) }));
+    const hard = ccRows.flatMap(x => x.list.filter(y => y.cc.some(c => HARD_CC.includes(c))).map(y => ({ g: x.g, ...y })));
+    const opener = hard.filter(h => h.cc.includes("desplaza") || h.cc.includes("stun")).sort((a, b) => (FRONT.has(b.g.cls) ? 1 : 0) - (FRONT.has(a.g.cls) ? 1 : 0))[0];
+    const chain = opener ? [opener, ...hard.filter(h => h !== opener && h.g !== opener.g).slice(0, 2)] : hard.slice(0, 3);
+    const ccTxt = c => c.filter(x => CC_ES[x]).map(x => CC_ES[x]).join(", ");
+    // 3) Sustento
+    const heal = have.filter(g => ABILS.some(a => a.dios === g.s && (a.efectos || []).includes("curacion"))), shield = have.filter(g => ABILS.some(a => a.dios === g.s && (a.efectos || []).includes("escudo")));
+    // 4) Builds y objetos
+    const builds = have.map(g => ({ g, items: teamBuild(g), prof: (teamRole(g) || {}).prof }));
+    const cnt = {}; for (const b of builds) for (const id of b.items) cnt[id] = (cnt[id] || 0) + 1;
+    const dups = Object.keys(cnt).filter(id => cnt[id] > 1);
+    const antiOwn = builds.filter(b => b.items.some(id => inNeed(id, "antiheal")));
+    const antiWho = antiOwn[0] || [...builds].sort((a, b) => ["aa", "phys", "mage", "tank"].indexOf(a.prof) - ["aa", "phys", "mage", "tank"].indexOf(b.prof))[0];
+    const antiItem = antiWho && (antiWho.items.find(id => inNeed(id, "antiheal")) || ANTIHEAL_BY[antiWho.prof]);
+    // 5) Juntos en Joust
+    const pairs = []; for (let i = 0; i < have.length; i++) for (let j = i + 1; j < have.length; j++) { const d = duoOf(have[i].s, have[j].s); pairs.push([have[i], have[j], d]); }
+    // 6) Contra el rival
+    const { out } = analyse();
+    // Quién compra cada counter: el antiheal, quien ya lo lleva; contra tanques, los que hacen daño; contra daño, el que va al frente; sin cargarle todo a uno.
+    const PREF = { heal: null, tank: ["aa", "mage", "phys"], shield: ["aa", "mage", "phys"], burst: ["aa", "mage", "phys", "tank"], magic: ["tank", "phys", "mage", "aa"], phys: ["tank", "phys", "mage", "aa"], aa: ["tank", "phys", "mage", "aa"], cc: ["aa", "mage", "phys", "tank"] };
+    const load = new Map();
+    const counters = E.length ? SITS.filter(st => out[st.id]).map(st => {
+      let who;
+      if (st.id === "heal" && antiWho) who = antiWho;
+      else { const order = PREF[st.id] || ["tank", "phys", "mage", "aa"];
+        who = [...builds].filter(b => (st.picks[b.prof] || st.picks.any || []).length).sort((x, y) => ((load.get(x) || 0) - (load.get(y) || 0)) * 10 + (order.indexOf(x.prof) < 0 ? 9 : order.indexOf(x.prof)) - (order.indexOf(y.prof) < 0 ? 9 : order.indexOf(y.prof)))[0]; }
+      if (!who) return null;
+      load.set(who, (load.get(who) || 0) + 1);
+      const id = st.id === "heal" && antiItem ? antiItem : (st.picks[who.prof] || st.picks.any || [])[0];
+      return { st, who, id }; }).filter(x => x && x.id && IBY[x.id]) : [];
+    const ok = (v, txt) => `<li class="${v ? "ok" : "bad"}"><span aria-hidden="true">${v ? "✓" : "!"}</span> ${txt}</li>`;
+    body = `<div class="team-grid">
+      <section class="panel"><span class="eyebrow">${L("Composición", "Composition")}</span><ul class="team-list">${comp.map(([v, x]) => ok(v, x)).join("")}</ul></section>
+      <section class="panel"><span class="eyebrow">${L("Cadena de control", "CC chain")}</span>
+        ${chain.length ? `<ol class="team-chain">${chain.map((h, k) => `<li>${face(h.g)}<span><b>${esc(N(h.g))}</b> · ${esc(h.a.ranura)} ${esc(h.a.nombre)}<small>${ccTxt(h.cc)}${k === 0 ? " · " + L("abre la pelea", "opens") : " · " + L("cuando se acabe el anterior", "after the previous ends")}</small></span></li>`).join("")}</ol>
+          <p class="muted">${L("Encadénenlos: si los tiran al mismo tiempo se desperdician. Con la pelea abierta, todos los demás pegan.", "Chain them; don't stack them.")} ${L(`Control duro en total: ${hard.length} habilidades.`, `Hard CC: ${hard.length} abilities.`)}</p>` : `<p class="muted">${L("Entre los dos casi no tienen control duro: peleen de lejos o con cuidado.", "Little hard CC.")}</p>`}
+        ${ccRows.filter(x => x.list.length).length ? `<details class="orig"><summary>${L("Todo su control", "All their CC")}</summary><ul class="plain">${ccRows.map(x => x.list.length ? `<li><b>${esc(N(x.g))}:</b> ${x.list.map(y => `${esc(y.a.ranura)} ${esc(y.a.nombre)} (${ccTxt(y.cc)})`).join(" · ")}</li>` : "").join("")}</ul></details>` : ""}</section>
+      <section class="panel"><span class="eyebrow">${L("Curación y escudos", "Healing and shields")}</span>
+        <p>${heal.length ? L(`Curan: ${heal.map(g => esc(N(g))).join(", ")}.`, `Heal: ${heal.map(g => esc(N(g))).join(", ")}.`) : L("Nadie cura: compren algo de robo de vida o no se alarguen en las peleas.", "Nobody heals.")} ${shield.length ? L(`Escudan: ${shield.map(g => esc(N(g))).join(", ")}.`, `Shield: ${shield.map(g => esc(N(g))).join(", ")}.`) : ""}</p></section>
+      <section class="panel"><span class="eyebrow">${L("Juntos en Joust", "Together in Joust")}</span>
+        <ul class="team-list">${pairs.map(([a, b, d]) => `<li class="${d && d[2] >= 6 ? (duoScore(d) >= 0.55 ? "ok" : duoScore(d) < 0.45 ? "bad" : "") : ""}">${esc(N(a))} + ${esc(N(b))}: ${d ? L(`ganaron ${d[3]} de ${d[2]}`, `won ${d[3]} of ${d[2]}`) + (d[2] < 15 ? ` <span class="pend">${L("pocas", "few")}</span>` : "") : L("sin partidas juntos todavía", "no games together yet")}</li>`).join("")}</ul></section>
+    </div>
+    <section class="panel"><span class="eyebrow">${L("Objetos del equipo", "Team items")}</span>
+      <div class="team-builds">${builds.map(b => `<div class="team-b"><b>${esc(N(b.g))}</b><div class="meta-build">${b.items.map(id => `<span class="mb-it${cnt[id] > 1 ? " dup" : ""}" title="${esc(iName(IBY[id]))}${cnt[id] > 1 ? L(" · lo compran dos", " · bought by two") : ""}"><span ${icAttr(IBY[id])}></span></span>`).join("") || `<span class="muted">${L("sin build de Joust", "no Joust build")}</span>`}</div></div>`).join("")}</div>
+      <ul class="team-list">
+        ${antiWho ? `<li class="ok"><span aria-hidden="true">✓</span> ${L(`Antiheal: si el rival se cura, que lo lleve <b>${esc(N(antiWho.g))}</b> (${esc(iName(IBY[antiItem]))}). Solo uno: no se suma.`, `Anti-heal: ${esc(N(antiWho.g))} carries it.`)}</li>` : ""}
+        ${antiOwn.length > 1 ? `<li class="bad"><span aria-hidden="true">!</span> ${L(`${antiOwn.map(b => esc(N(b.g))).join(" y ")} traen antiheal: sobra uno, cambien el de ${esc(N(antiOwn[1].g))}.`, "Two anti-heals: drop one.")}</li>` : ""}
+        ${dups.length ? `<li><span aria-hidden="true">·</span> ${L(`Los dos compran ${dups.map(id => esc(iName(IBY[id]))).join(", ")} (marcado en dorado). No pasa nada, salvo los efectos que no se suman, como el antiheal.`, "Duplicated items are outlined.")}</li>` : ""}
+      </ul>
+      ${E.length ? `<span class="eyebrow" style="margin-top:8px">${L("Contra su equipo", "Against their team")}</span>${counters.length ? `<ul class="team-list">${counters.map(c => `<li><span aria-hidden="true">→</span> ${esc(c.st.t)}: ${L(`que <b>${esc(N(c.who.g))}</b> compre`, `${esc(N(c.who.g))} buys`)} ${iMini(IBY[c.id])}</li>`).join("")}</ul>` : `<p class="muted">${L("Su equipo no pide nada especial.", "Nothing special needed.")}</p>`}` : ""}
+    </section>`;
+  } else body = `<p class="muted">${L("Pon al menos dos dioses para ver el plan.", "Pick at least two gods.")}</p>`;
+  el.innerHTML = `<div class="sec-head"><span class="eyebrow">${L("Planear la partida", "Plan the match")}</span><h2>${L("Su equipo de 3", "Your team of 3")}</h2>
+      <p>${L("Pongan sus dioses (y el del random): la página les dice si el equipo está parejo, cómo encadenar su control, quién compra el antiheal y qué piden los rivales.", "Pick your gods to see the plan.")}</p></div>
+    <div class="chips">${RUL.res ? `<button class="chip" type="button" data-teamfromrul="1">${L("Traer de la ruleta", "Bring from roulette")}</button>` : ""}<button class="chip" type="button" data-teamreset="1">${L("Vaciar", "Clear all")}</button></div>
+    <div class="team-slots">${[0, 1, 2].map(slot).join("")}</div>
+    <div class="team-foes"><span class="eyebrow">${L("Equipo rival (opcional)", "Enemy team (optional)")}</span>
+      <div class="foes">${E.map(x => `<button class="foe" type="button" data-foe="${x.s}">${face(x)}<span>${esc(N(x))}</span><span class="x" aria-hidden="true">×</span></button>`).join("")}${E.length < 3 ? `<button class="chip" type="button" data-teamslot="f|0">+ ${L("Agregar rival", "Add enemy")}</button>` : ""}</div></div>
+    ${picker}
+    ${body}`;
+  if (TEAM.pick) { const q = document.getElementById("teamQ"); if (q) q.focus({ preventScroll: true }); }
 }
 
 // ---------- Posible meta ----------
@@ -2273,7 +2392,7 @@ function renderNovedades() {
 }
 
 // ---------- Vistas ----------
-const VIEWS = [["dioses", "Dioses", "Gods"], ["novedades", "Novedades", "Patch"], ["meta", "Posible meta", "Possible meta"], ["ruleta", "Ruleta", "Roulette"], ["habilidades", "Habilidades", "Abilities"], ["combos", "Combos", "Combos"], ["sinergias", "Sinergias", "Synergies"], ["objetos", "Objetos", "Items"], ["creador", "Creador", "Build maker"], ["calculadora", "Calculadora", "Calculator"], ["chat-rapido", "Chat rápido", "Quick chat"]];
+const VIEWS = [["dioses", "Dioses", "Gods"], ["novedades", "Novedades", "Patch"], ["meta", "Posible meta", "Possible meta"], ["ruleta", "Ruleta", "Roulette"], ["equipo", "Equipo", "Team"], ["habilidades", "Habilidades", "Abilities"], ["combos", "Combos", "Combos"], ["sinergias", "Sinergias", "Synergies"], ["objetos", "Objetos", "Items"], ["creador", "Creador", "Build maker"], ["calculadora", "Calculadora", "Calculator"], ["chat-rapido", "Chat rápido", "Quick chat"]];
 let view = "dioses";
 function renderViews() {
   $("#views").innerHTML = VIEWS.map(([id, es, en]) => `<button class="view-btn" type="button" data-view="${id}"${id === view ? ' aria-current="page"' : ""}>${L(es, en)}</button>`).join("");
@@ -2288,6 +2407,7 @@ function setView(v, keepHash) {
   if (view === "novedades") renderNovedades();
   if (view === "meta") renderMeta();
   if (view === "ruleta") renderRuleta();
+  if (view === "equipo") renderEquipo();
   if (view === "combos") renderCombos();
   if (view === "sinergias") renderSinergias();
   if (view === "objetos") renderObjetos();
@@ -2418,6 +2538,7 @@ function setFoes(next) {
   const y = window.scrollY;
   renderHall();
   if (view === "creador") renderBuilder();
+  if (view === "equipo") renderEquipo();
   window.scrollTo(0, y);
 }
 
@@ -2482,6 +2603,13 @@ document.addEventListener("click", e => {
     return; }
   const ps = t.closest("[data-paso]");
   if (ps) { const i = +ps.dataset.paso; GOLD.paso = ps.closest(".gold-pieces") ? i + 1 : i; if (ps.closest(".gold-pieces")) GOLD.now = ""; const y = window.scrollY; renderBuilder(); window.scrollTo(0, y); return; }
+  const tsb = t.closest("[data-teamslot]"); if (tsb) { const [k, i] = tsb.dataset.teamslot.split("|"); TEAM.pick = { k, i: +i }; TEAM.q = ""; renderEquipo(); return; }
+  const tpb = t.closest("[data-teampick]"); if (tpb && TEAM.pick) { if (TEAM.pick.k === "m") { TEAM.gods[TEAM.pick.i] = tpb.dataset.teampick; saveTeam(); TEAM.pick = null; renderEquipo(); } else { TEAM.pick = null; setFoes([...foes, tpb.dataset.teampick]); } return; }
+  if (t.closest("[data-teamclose]")) { TEAM.pick = null; renderEquipo(); return; }
+  const tcb = t.closest("[data-teamclear]"); if (tcb) { TEAM.gods[+tcb.dataset.teamclear] = ""; saveTeam(); renderEquipo(); return; }
+  if (t.closest("[data-teamreset]")) { TEAM.gods = ["", "", ""]; TEAM.pick = null; saveTeam(); renderEquipo(); return; }
+  if (t.closest("[data-teamfromrul]") && RUL.res) { TEAM.gods = [RUL.res.picks[0] ? RUL.res.picks[0].g : "", RUL.res.picks[1] ? RUL.res.picks[1].g : "", RUL.mate || ""]; saveTeam(); renderEquipo(); return; }
+  if (t.closest("[data-rulteam]") && RUL.res) { TEAM.gods = [RUL.res.picks[0] ? RUL.res.picks[0].g : "", RUL.res.picks[1] ? RUL.res.picks[1].g : "", RUL.mate || ""]; saveTeam(); setView("equipo"); window.scrollTo(0, $(".views").offsetTop); return; }
   if (t.closest("[data-rulspin]")) { RUL.codeErr = false; rulSpin(); return; }
   if (t.closest("[data-rulcode]")) { const v = (document.getElementById("rulCodeIn") || {}).value || ""; RUL.codeErr = !rulLoadCode(v); renderRuleta(); return; }
   if (t.closest("[data-rulmateopen]")) { RUL.mateOpen = !RUL.mateOpen; renderRuleta(); if (RUL.mateOpen) { const q = document.getElementById("rulMateQ"); if (q) q.focus({ preventScroll: true }); } return; }
@@ -2571,6 +2699,7 @@ document.addEventListener("input", e => {
   if (e.target.id === "bldGodQ") { const v = e.target.value.trim(), g2 = G.find(x => norm(x.n) === norm(v) || norm(x.e) === norm(v)); if (g2) { BLD.god = g2.s; BLD.role = ""; BLD.items = []; BLD.starter = ""; saveBld(); renderBuilder(); } }
   if (e.target.id === "godFilter") renderGods();
   if (e.target.dataset && e.target.dataset.rulownq != null) { const i = +e.target.dataset.rulownq; RUL.ownQ[i] = e.target.value; const gr = document.querySelector(`[data-rulowngrid="${i}"]`); if (gr) gr.innerHTML = rulOwnGrid(i); }
+  if (e.target.id === "teamQ") { TEAM.q = e.target.value; const gr = document.getElementById("teamGrid"); if (gr) gr.innerHTML = teamPickGrid(); }
   if (e.target.id === "rulMateQ") { RUL.mateQ = e.target.value; const gr = document.getElementById("rulMateGrid"); if (gr) gr.innerHTML = rulMateGrid(); }
   if (e.target.id === "calcLvl") { CALC.lvl = +e.target.value; const v = $("#calcLvlV"); if (v) v.textContent = CALC.lvl; calcRefresh(); }
   if (e.target.id === "vgsQ") { vgsQ = norm(e.target.value); renderChat(); }
