@@ -1809,6 +1809,7 @@ function goalsHTML(g, r) {
     <p>${L("Elige una meta y la calculadora prueba los objetos uno por uno para armar la build que más la sube. No siempre gana llenar todo de un solo stat: cuando un stat ya rinde poco, conviene otro.", "Pick a goal and the calculator tries items one by one. Stacking one stat is not always best.")}</p></div>
     <div class="goal-chips">${GOALS.map(x => `<button class="goal" type="button" data-goal="${x.id}" aria-pressed="${GOAL === x.id}"><span class="gi" aria-hidden="true">${x.ico}</span><b>${L(x.es, x.en)}</b><span>${L(x.d_es, x.d_en)}</span></button>`).join("")}</div>`;
   if (!GOAL || !SB[g.s]) return head + (GOAL ? `<p class="muted">${L("Faltan los stats base de este dios.", "Missing base stats.")}</p>` : "") + `</section>`;
+  if (!GOALS.some(x => x.id === GOAL)) { GOAL = null; return head + `</section>`; }
   const res = goalBuild(g, r, GOAL), P = res.P, S = P.S, gl = GOALS.find(x => x.id === GOAL);
   const unit = { as: [L("de daño por segundo con básicos", "basic DPS"), P.dps], crit: [L("de daño promedio por básico", "average damage per basic"), P.hit], burst: [L("de daño en un combo", "combo damage"), P.combo], gojo: [L("de daño mágico en un combo", "magic combo damage"), P.combo], tank: [L("de vida efectiva", "effective health"), P.ehp], bruiser: [L("de combo y", "combo and"), P.combo] }[GOAL];
   const pureStat = { as: "as", crit: "crit", burst: S.useInt ? "int" : "str", gojo: "int", tank: "hp", bruiser: S.useInt ? "int" : "str" }[GOAL];
@@ -2490,7 +2491,7 @@ document.addEventListener("click", e => {
   const bn = t.closest("[data-rulburn]"); if (bn && RUL.res) { const i = +bn.dataset.rulburn, p = RUL.res.picks[i]; if (p && !RUL.ban[i].includes(p.g)) RUL.ban[i].push(p.g); saveRul(); rulSpin(); return; }
   if (t.closest("[data-rulfit]")) { RUL.fit = !RUL.fit; saveRul(); renderRuleta(); return; }
   const rm = t.closest("[data-rulmode]"); if (rm) { RUL.mode = rm.dataset.rulmode; RUL.res = null; saveRul(); renderRuleta(); return; }
-  const rb = t.closest("[data-rulbuild]"); if (rb && RUL.res) { const p = RUL.res.picks[+rb.dataset.rulbuild]; if (p) { BLD.god = p.g; BLD.role = p.role || ""; BLD.items = p.items.slice(0, 6); BLD.starter = ""; BLD.slot = null; GOAL = p.goal; saveBld(); setView("creador"); window.scrollTo(0, $(".views").offsetTop); } return; }
+  const rb = t.closest("[data-rulbuild]"); if (rb && RUL.res) { const p = RUL.res.picks[+rb.dataset.rulbuild]; if (p) { BLD.god = p.g; BLD.role = p.role || ""; BLD.items = p.items.slice(0, 6); BLD.starter = ""; BLD.slot = null; GOAL = GOALS.some(x => x.id === p.goal) ? p.goal : null; saveBld(); setView("creador"); window.scrollTo(0, $(".views").offsetTop); } return; }
   const ac = t.closest("[data-act]");
   if (ac) { const id = ac.dataset.act; if (ACT_ON.has(id)) ACT_ON.delete(id); else ACT_ON.add(id); saveAct();
     const y = window.scrollY; if (view === "calculadora") renderCalc(); else renderBuilder(); window.scrollTo(0, y); return; }
