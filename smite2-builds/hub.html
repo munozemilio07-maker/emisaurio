@@ -42,6 +42,10 @@ a { color: var(--gold); }
 
 /* ---------- Héroe ---------- */
 .hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #1b2450 0%, #0d1126 45%, var(--void) 100%); border-bottom: 1px solid var(--gold-deep); }
+html.lite *, html.lite *::before, html.lite *::after { animation: none !important; transition: none !important; }
+html.lite .shop-box, html.lite .goal[aria-pressed="true"], html.lite .rul-slot, html.lite .rul-btn { box-shadow: none !important; }
+.lite-btn { position: absolute; z-index: 2; top: calc(12px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); font: inherit; font-size: 12px; letter-spacing: .06em; padding: 5px 10px; background: rgba(0,0,0,.35); color: var(--muted); border: 1px solid var(--line); cursor: pointer; }
+.lite-btn[aria-pressed="true"] { color: var(--gold); border-color: var(--gold-deep); }
 #sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero .rays { position: absolute; inset: -20% -10% auto; height: 120%; background: conic-gradient(from 180deg at 50% -10%, transparent 40%, rgba(236,198,112,.10) 46%, transparent 50%, rgba(236,198,112,.07) 54%, transparent 58%, rgba(236,198,112,.05) 62%, transparent 66%); pointer-events: none; }
 .lang { position: absolute; z-index: 2; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); display: flex; border: 1px solid var(--gold-deep); background: rgba(6,7,12,.7); }
@@ -494,6 +498,7 @@ footer p { max-width: 90ch; }
 </style>
 
 <header class="hero">
+  <button id="liteBtn" class="lite-btn" type="button" aria-pressed="false" title="Apaga las animaciones para compus lentas / Turn off animations">Modo ligero: no</button>
   <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div>
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="rays" aria-hidden="true"></div>
@@ -2272,7 +2277,7 @@ const VIEWS = [["dioses", "Dioses", "Gods"], ["novedades", "Novedades", "Patch"]
 let view = "dioses";
 function renderViews() {
   $("#views").innerHTML = VIEWS.map(([id, es, en]) => `<button class="view-btn" type="button" data-view="${id}"${id === view ? ' aria-current="page"' : ""}>${L(es, en)}</button>`).join("");
-  for (const [id] of VIEWS) { const el = $("#v-" + id); if (el) el.hidden = id !== view; }
+  for (const [id] of VIEWS) { const el = $("#v-" + id); if (!el) continue; el.hidden = id !== view; if (id !== view && id !== "dioses" && el.childElementCount) el.innerHTML = ""; }
   const curBtn = $('#views [aria-current="page"]'); if (curBtn && curBtn.parentElement.scrollWidth > curBtn.parentElement.clientWidth) curBtn.parentElement.scrollLeft = curBtn.offsetLeft - 40;
 }
 function setView(v, keepHash) {
@@ -2418,6 +2423,7 @@ function setFoes(next) {
 
 function applyLang() {
   document.documentElement.lang = lang;
+  try { const b = document.getElementById("liteBtn"); if (b) { b.setAttribute("aria-pressed", LITE); b.textContent = LITE ? L("Modo ligero: sí", "Lite mode: on") : L("Modo ligero: no", "Lite mode: off"); } } catch (e) {}   // LITE se define más abajo
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   const set = (id, es, html) => { const el = $(id); if (!el) return; if (!el.dataset.es) el.dataset.es = es; el[html ? "innerHTML" : "textContent"] = t(el.dataset.es); };
   set("#tSub", $("#tSub").dataset.es || $("#tSub").innerHTML, true);
@@ -2436,6 +2442,7 @@ function applyLang() {
 
 document.addEventListener("click", e => {
   const t = e.target;
+  if (t.closest("#liteBtn")) { setLite(!LITE); return; }
   const lb = t.closest("[data-lang]");
   if (lb) { lang = lb.dataset.lang; try { localStorage.setItem("lang", lang); } catch (err) {} const y = window.scrollY; applyLang(); window.scrollTo(0, y); return; }
   const chip = t.closest("[data-role]");
@@ -2595,36 +2602,52 @@ fromHash();
 applyLang();
 
 // Cielo: estrellas, brasas que suben y relámpagos lejanos.
-(function sky() {
+// Para no cargar compus modestas: máximo 30 cuadros por segundo, se pausa cuando el cielo no se ve,
+// el brillo de las brasas es una imagen ya dibujada (no shadowBlur) y en «modo ligero» no se anima.
+const LITE_AUTO = (() => { try { const c = navigator.connection; return (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || !!(c && c.saveData); } catch (e) { return false; } })();
+let LITE = LITE_AUTO; try { const v = localStorage.getItem("lite"); if (v === "1") LITE = true; if (v === "0") LITE = false; } catch (e) {}
+document.documentElement.classList.toggle("lite", LITE);
+const SKY = (function sky() {
   const c = $("#sky"), x = c.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0, stars = [], embers = [], flash = 0, next = 3 + Math.random() * 5, last = 0, raf = 0;
+  let W = 0, H = 0, stars = [], embers = [], flash = 0, next = 3 + Math.random() * 5, last = 0, raf = 0, visible = true, lastDraw = 0;
+  const glow = document.createElement("canvas"); glow.width = glow.height = 24;
+  { const gx = glow.getContext("2d"), gr = gx.createRadialGradient(12, 12, 0, 12, 12, 12); gr.addColorStop(0, "rgba(255,230,170,1)"); gr.addColorStop(.25, "rgba(255,190,110,.75)"); gr.addColorStop(1, "rgba(255,154,60,0)"); gx.fillStyle = gr; gx.fillRect(0, 0, 24, 24); }
   function size() {
-    const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    const r = c.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1);
     W = r.width; H = r.height; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
-    stars = Array.from({ length: Math.round(W * H / 5200) }, () => ({ x: Math.random() * W, y: Math.random() * H * .9, r: Math.random() * 1.2 + .2, p: Math.random() * 6.28 }));
-    embers = Array.from({ length: Math.round(W / 26) }, () => spawn(true));
+    stars = Array.from({ length: Math.min(260, Math.round(W * H / 6500)) }, () => ({ x: Math.random() * W, y: Math.random() * H * .9, r: Math.random() * 1.2 + .2, p: Math.random() * 6.28 }));
+    embers = Array.from({ length: Math.min(60, Math.round(W / 30)) }, () => spawn(true));
     draw(0);
   }
   function spawn(any) { return { x: Math.random() * W, y: any ? Math.random() * H : H + 10, v: 8 + Math.random() * 22, r: Math.random() * 1.6 + .5, s: Math.random() * 6.28 }; }
   function draw(t) {
     x.clearRect(0, 0, W, H);
     if (flash > 0) { const g = x.createRadialGradient(W * .5, -H * .1, 0, W * .5, -H * .1, Math.max(W, H)); g.addColorStop(0, `rgba(190,205,255,${.35 * flash})`); g.addColorStop(1, "rgba(190,205,255,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-    for (const s of stars) { x.globalAlpha = .35 + .45 * Math.sin(s.p + t * .0012); x.fillStyle = "#dfe6ff"; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.28); x.fill(); }
-    for (const e of embers) { x.globalAlpha = Math.max(0, Math.min(1, e.y / H)) * .8; x.fillStyle = "#ffd58a"; x.shadowColor = "#ff9a3c"; x.shadowBlur = 8; x.beginPath(); x.arc(e.x + Math.sin(e.s + t * .001) * 8, e.y, e.r, 0, 6.28); x.fill(); }
-    x.shadowBlur = 0; x.globalAlpha = 1;
+    x.fillStyle = "#dfe6ff";
+    for (const s0 of stars) { x.globalAlpha = .35 + .45 * Math.sin(s0.p + t * .0012); x.fillRect(s0.x, s0.y, s0.r * 1.6, s0.r * 1.6); }
+    for (const e of embers) { x.globalAlpha = Math.max(0, Math.min(1, e.y / H)) * .85; const sz = e.r * 7; x.drawImage(glow, e.x + Math.sin(e.s + t * .001) * 8 - sz / 2, e.y - sz / 2, sz, sz); }
+    x.globalAlpha = 1;
   }
   function tick(t) {
+    raf = 0;
+    if (!visible || document.hidden || LITE) return;
+    raf = requestAnimationFrame(tick);
+    if (t - lastDraw < 33) return;   // ~30 cuadros por segundo
+    lastDraw = t;
     const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
     for (let i = 0; i < embers.length; i++) { embers[i].y -= embers[i].v * dt; if (embers[i].y < -10) embers[i] = spawn(false); }
     next -= dt; if (next <= 0) { flash = 1; next = 5 + Math.random() * 9; }
     flash = Math.max(0, flash - dt * 2.2);
-    draw(t); raf = requestAnimationFrame(tick);
+    draw(t);
   }
+  const start = () => { if (!raf && !still && !LITE && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
   new ResizeObserver(size).observe(c);
-  if (!still) {
-    raf = requestAnimationFrame(tick);
-    document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) { last = 0; raf = requestAnimationFrame(tick); } });
-  }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; start(); }).observe(c);
+  document.addEventListener("visibilitychange", start);
+  start();
+  return { start, redraw: () => draw(0) };
 })();
+applyLang();   // ahora que LITE existe, pinta bien el botón de modo ligero
+function setLite(v) { LITE = v; document.documentElement.classList.toggle("lite", v); try { localStorage.setItem("lite", v ? "1" : "0"); } catch (e) {} SKY.start(); SKY.redraw(); const b = document.getElementById("liteBtn"); if (b) { b.setAttribute("aria-pressed", v); b.textContent = v ? L("Modo ligero: sí", "Lite mode: on") : L("Modo ligero: no", "Lite mode: off"); } }
 </script>
