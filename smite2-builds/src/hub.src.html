@@ -291,6 +291,10 @@ body.noscroll { overflow: hidden; }
 .tier i { font-style: normal; font-size: 9px; margin-left: 2px; }
 .func-t td.num { text-align: right; font-variant-numeric: tabular-nums; } .func-t small { color: var(--muted); }
 .func-t .verd.ok { color: var(--ok); } .func-t .verd.rev { color: var(--ember); } .func-t .verd.na { color: var(--muted); }
+.pair-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.pair-col { display: grid; gap: 6px; align-content: start; } .pair-col p { margin: 0; font-size: 13px; }
+.foe.pair span { display: grid; text-align: left; line-height: 1.2; } .foe.pair small { color: var(--muted); font-size: 12px; }
+.foe.pair.up small { color: var(--ok); } .foe.pair.down small { color: var(--ember); }
 .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
 .meta-card { display: grid; gap: 8px; align-content: start; padding: 14px; background: var(--stone); border: 1px solid var(--line); }
 .meta-card:first-child { border-color: var(--gold); box-shadow: 0 0 26px rgba(232,190,110,.12); }
@@ -768,6 +772,35 @@ const byTier = (a, b) => tierRank(a.tier) - tierRank(b.tier) || (b.wr || 0) - (a
 const roleTxt = r => `${L(r.texto, r.texto_en || r.texto)} (${r.ranura === "otra" ? "" : r.ranura + " · "}${r.habilidad})`;
 const pendTag = x => x && x.pendiente_verificar ? `<span class="pend">${L("por verificar", "unverified")}</span>` : "";
 
+// ---------- Duplas y enfrentamientos con datos reales (data.json: duos y vs) ----------
+// Compañeros: misma partida, mismo resultado. Rivales: misma partida, resultado contrario.
+// Se piden 6+ partidas y 3+ parejas de jugadores distintas, para no confundir a dos amigos que juegan mucho con una tendencia.
+function pairStats(g) {
+  const shr = (w, n) => (w + 5) / (n + 10);
+  const mates = [], rivals = [];
+  for (const d of DATA.duos || []) { if (d[2] < 6 || d[4] < 3) continue; const o = d[0] === g.s ? d[1] : d[1] === g.s ? d[0] : null; if (!o || !bySlug(o)) continue; mates.push({ g: bySlug(o), n: d[2], w: d[3], k: d[4], sc: shr(d[3], d[2]) }); }
+  for (const d of DATA.vs || []) { if (d[2] < 6 || d[4] < 3) continue; let o, w;
+    if (d[0] === g.s) { o = d[1]; w = d[3]; } else if (d[1] === g.s) { o = d[0]; w = d[2] - d[3]; } else continue;
+    if (!bySlug(o)) continue; rivals.push({ g: bySlug(o), n: d[2], w, k: d[4], sc: shr(w, d[2]) }); }
+  return { mates, rivals };
+}
+function realDuoHTML(g) {
+  const { mates, rivals } = pairStats(g);
+  if (mates.length + rivals.length < 3) return "";
+  const best = mates.filter(x => x.sc > 0.52).sort((a, b) => b.sc - a.sc).slice(0, 8), worst = mates.filter(x => x.sc < 0.48).sort((a, b) => a.sc - b.sc).slice(0, 5);
+  const beats = rivals.filter(x => x.sc > 0.52).sort((a, b) => b.sc - a.sc).slice(0, 8), loses = rivals.filter(x => x.sc < 0.48).sort((a, b) => a.sc - b.sc).slice(0, 8);
+  const row = (x, kind) => `<button class="foe pair ${kind}" type="button" data-slug="${x.g.s}" data-go="god" title="${L(`${x.n} partidas, ${x.k} parejas de jugadores distintas`, `${x.n} games, ${x.k} player pairs`)}">${face(x.g)}<span><b>${esc(N(x.g))}</b><small>${x.w} ${L("de", "of")} ${x.n} · ${Math.round(100 * x.w / x.n)}%${x.n < 15 ? " · " + L("pocas", "few") : ""}</small></span></button>`;
+  const col = (title, sub, list, kind) => list.length ? `<div class="pair-col"><span class="eyebrow">${title}</span><p class="muted">${sub}</p><div class="foes">${list.map(x => row(x, kind)).join("")}</div></div>` : "";
+  const n = esc(N(g));
+  return `<section class="rival real-pairs"><div class="sec-head"><span class="eyebrow">${L("Según las partidas", "From real games")}</span><h2>${L(`Con quién gana y contra quién sufre ${n}`, `Who ${n} wins with and struggles against`)}</h2>
+      <p>${L(`Sale de partidas reales de Joust donde ${n} jugó con o contra otro dios. Solo cuentan parejas con 6 partidas o más, jugadas por al menos 3 parejas de jugadores distintas. Con menos de 15 partidas dice «pocas»: tómalo como pista, no como regla.`, `From real Joust games with or against each god. Only pairs with 6+ games and 3+ different player pairs.`)}</p></div>
+    <div class="pair-grid">
+      ${col(L("Mejores compañeros", "Best teammates"), L("Ganan seguido en el mismo equipo.", "Win often together."), best, "up")}
+      ${col(L("Compañeros que no pegan", "Teammates that don't click"), L("Juntos pierden más de lo normal.", "Lose more together."), worst, "down")}
+      ${col(L("Le gana a", "Beats"), L(`Cuando ${n} juega contra ellos, gana.`, "Wins against them."), beats, "up")}
+      ${col(L("Le cuesta contra", "Struggles against"), L(`Cuando ${n} juega contra ellos, pierde. Ojo si los ves en el otro equipo.`, "Loses against them."), loses, "down")}
+    </div></section>`;
+}
 function comboHTML(g) {
   if (!SIN.roles) return "";
   const pick = map => G.filter(x => x !== g && map[x.s]).sort(byTier);
@@ -2295,6 +2328,7 @@ function renderHall() {
     ${!r.nodata && r.b[r.meta] ? `<button class="chip" type="button" data-calcgod="${g.s}" data-calcrole="${role}">${L("Ver cuánto pega con la build más jugada", "See how hard the most played build hits")}</button>` : ""}
     ${godCombosHTML(g)}
     ${godAbilsHTML(g)}
+    ${realDuoHTML(g)}
     ${comboHTML(g)}
     ${rivalHTML(r)}`;
 }

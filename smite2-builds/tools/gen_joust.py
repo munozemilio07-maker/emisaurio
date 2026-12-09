@@ -273,18 +273,23 @@ def duo_stats():
                 mid,pid=m['id'].split('|',1); seen[(mid,k)]=(m['w'],pid)
     bym={}
     for (mid,k),(w,pid) in seen.items(): bym.setdefault(mid,[]).append((k,w,pid))
-    tot={}
+    tot={}; vs={}
     for v in bym.values():
         for i in range(len(v)):
             for j in range(i+1,len(v)):
                 (a,wa,pa),(b,wb,pb)=v[i],v[j]
-                if a==b or wa!=wb: continue
+                if a==b: continue
+                if wa!=wb:
+                    # rivales: se guarda desde el dios que va primero en orden alfabético
+                    (x,wx,px),(y,wy,py)=sorted([(a,wa,pa),(b,wb,pb)])
+                    t=vs.setdefault((x,y),[0,0,set()]); t[0]+=1; t[1]+=wx; t[2].add((px,py)); continue
                 key=tuple(sorted((a,b))); t=tot.setdefault(key,[0,0,set()]); t[0]+=1; t[1]+=wa; t[2].add(tuple(sorted((pa,pb))))
     slug={g['k']:g['s'] for g in gods}
-    return [[slug[a],slug[b],n,w,len(pp)] for (a,b),(n,w,pp) in sorted(tot.items()) if n>=5 and a in slug and b in slug]
-DUOS=duo_stats(); print('duplas con 5+ partidas:',len(DUOS))
+    fmt=lambda D: [[slug[a],slug[b],n,w,len(pp)] for (a,b),(n,w,pp) in sorted(D.items()) if n>=5 and a in slug and b in slug]
+    return fmt(tot),fmt(vs)
+DUOS,VS=duo_stats(); print('duplas con 5+ partidas:',len(DUOS),'enfrentamientos:',len(VS))
 import datetime
-data=dict(patch=STATS_LABEL,fecha=os.environ.get('DATA_FECHA') or datetime.date.today().isoformat(),fecha_prev=PREV_DATE,duos=DUOS,item_tiers=ITEM_TIERS,parche_juego=GAME_PATCH,mode='joust',gc=GC,gr=sheet.height//S,ic=IC,ir=sh.height//T,items=I,gods=gods)
+data=dict(patch=STATS_LABEL,fecha=os.environ.get('DATA_FECHA') or datetime.date.today().isoformat(),fecha_prev=PREV_DATE,duos=DUOS,vs=VS,item_tiers=ITEM_TIERS,parche_juego=GAME_PATCH,mode='joust',gc=GC,gr=sheet.height//S,ic=IC,ir=sh.height//T,items=I,gods=gods)
 json.dump(data,open('data.json','w'),ensure_ascii=False,separators=(',',':'))
 print(len(gods),'dioses',len(ids),'items')
 
