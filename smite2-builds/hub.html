@@ -230,6 +230,7 @@ body.noscroll { overflow: hidden; }
 .rul-asp.on { border-color: var(--gold); } .rul-asp.on b { color: var(--gold); } .rul-asp small { color: var(--muted); font-size: 12px; line-height: 1.35; }
 .rul-style { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-right: 8px; color: var(--muted); font-size: 14px; }
 .rul-own { width: 100%; display: grid; gap: 8px; justify-items: center; }
+.rul-own-top { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; } .own-all { color: var(--ok); font-size: 13px; }
 .rul-own-pick { width: 100%; display: grid; gap: 8px; text-align: left; } .rul-own-pick p { margin: 0; font-size: 13px; } .rul-own-pick .inp { flex: 1; min-width: 140px; }
 .rul-own-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; max-height: 320px; overflow: auto; }
 .rul-own-g { display: grid; justify-items: center; gap: 3px; padding: 5px 3px; background: var(--void); border: 1px solid var(--gold-deep); color: var(--ink); font: inherit; font-size: 11px; cursor: pointer; }
@@ -2107,9 +2108,10 @@ function renderRuleta(spinning) {
     return `<div class="rul-card">
       <input class="inp rul-name" data-rulname="${i}" value="${esc(RUL.names[i] || "")}" maxlength="24" aria-label="${L("Nombre del jugador", "Player name")}">
       ${clsOpts(i)}
-      <div class="rul-own"><button class="chip" type="button" data-rulownopen="${i}" aria-expanded="${RUL.ownOpen[i]}">${L("Sus dioses", "Owned gods")}: ${G.length - (RUL.miss[i] || []).filter(x => bySlug(x)).length} ${L("de", "of")} ${G.length}</button>
+      <div class="rul-own"><div class="rul-own-top"><button class="chip" type="button" data-rulownopen="${i}" aria-expanded="${RUL.ownOpen[i]}">${L("Sus dioses", "Owned gods")}: ${G.length - (RUL.miss[i] || []).filter(x => bySlug(x)).length} ${L("de", "of")} ${G.length}</button>
+        ${(RUL.miss[i] || []).filter(x => bySlug(x)).length ? `<button class="chip" type="button" data-rulownall="${i}|1">${L("Tengo todos los dioses", "I own all gods")}</button>` : `<span class="own-all">✓ ${L("Tiene todos los dioses", "Owns all gods")}</span>`}</div>
         ${RUL.ownOpen[i] ? `<div class="rul-own-pick"><p class="muted">${L("Toca un dios para marcar que no lo tiene (sale apagado). La ruleta solo le saca los que sí tiene.", "Tap to mark gods they don't own.")}</p>
-          <div class="picker-row"><input class="inp" data-rulownq="${i}" type="search" placeholder="${L("Buscar dios…", "Search god…")}" value="${esc(RUL.ownQ[i] || "")}" autocomplete="off"><button class="chip" type="button" data-rulownall="${i}|1">${L("Los tiene todos", "Owns all")}</button><button class="chip" type="button" data-rulownall="${i}|0">${L("No tiene ninguno", "Owns none")}</button></div>
+          <div class="picker-row"><input class="inp" data-rulownq="${i}" type="search" placeholder="${L("Buscar dios…", "Search god…")}" value="${esc(RUL.ownQ[i] || "")}" autocomplete="off"><button class="chip" type="button" data-rulownall="${i}|1">${L("Tengo todos los dioses", "I own all gods")}</button><button class="chip" type="button" data-rulownall="${i}|0">${L("No tiene ninguno", "Owns none")}</button></div>
           <div class="rul-own-grid" data-rulowngrid="${i}">${rulOwnGrid(i)}</div></div>` : ""}</div>
       <details class="rul-ban"><summary>${L("Ya los quemé", "Burned out on")} (${(RUL.ban[i] || []).length})</summary>
         <input class="inp" data-rulban="${i}" list="godlist" placeholder="${L("Agregar dios…", "Add god…")}" autocomplete="off" aria-label="${L("Dios que ya jugaste mucho", "God you played a lot")}">
