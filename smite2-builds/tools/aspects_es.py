@@ -1,5 +1,7 @@
 # Aspectos en español: nombre y qué cambia (resumen de la descripción del juego, OB47).
 ASPECTS_ES = {
+ "Shattering": ("Fractura", "Ymir de básicos (OB50): sus golpes aplican Congelación y sus habilidades pegan extra a los congelados. Ice Wall se vuelve un salto, Glacial Strike convierte tus 4 siguientes básicos en golpes de hielo a distancia, Frost Breath ralentiza en vez de aturdir y Shards of Ice se vuelve un campo que colocas y explota."),
+ "Last Call": ("la Última Ronda", "Sale el 18 de diciembre. Sus básicos se vuelven dagas a distancia, Party Trick mejora sus básicos con ron, Spirit Seize da velocidad de ataque tras cada embestida y Explosion of Souls lanza los orbes como un solo proyectil."),
  "Agony": ("Agonía", "Deja el sigilo: ciega en vez de sangrar y puede proteger a aliados. Estilo de apoyo con más vida."),
  "Calamity": ("Calamidad", "Geb ataca a distancia y pega críticos; su escudo es solo para él. Lo vuelve un dios de daño."),
  "Combustion": ("Combustión", "Tus básicos prenden fuego (hasta 5 cargas) y tus habilidades lo detonan. Agni de ataque básico."),
@@ -87,7 +89,7 @@ CLASSES = {
  "Asesino": ["Aladdin","Awilix","Bastet","Daji","Fenrir","Hun Batz","Kali","Loki","Mercury","Ne Zha","Nemesis","Pele","Ratatoskr","Ravana","Susano","Thanatos","Thor","Tsukuyomi"],
  "Guerrero": ["Achilles","Amaterasu","Bellona","Chaac","Cu Chulainn","Gilgamesh","Guan Yu","Hercules","Horus","Hua Mulan","Mordred","Nike","Odin","Osiris","Sun Wukong"],
  "Guardián": ["Ares","Kumbhakarna","Artio","Athena","Atlas","Bacchus","Cabrakan","Cerberus","Charon","Ganesha","Geb","Jormungandr","Khepri","Kuzenbo","Sobek","Sylvanus","Xing Tian","Yemoja","Ymir"],
- "Mago": ["Agni","Ah Puch","Anubis","Aphrodite","Baron Samedi","Chronos","Discordia","Eset","Hades","Hecate","Hel","Ix Chel","Janus","Kukulkan","Merlin","Morgan Le Fay","Nox","Nu Wa","Poseidon","Princess Bari","Ra","Scylla","Sol","The Morrigan","Vulcan","Zeus"],
+ "Mago": ["Agni","Ah Puch","Anubis","Aphrodite","Baron Samedi","Chronos","Discordia","Eset","Hades","Hecate","Hel","Ix Chel","Janus","Kukulkan","Merlin","Maman Brigitte","Morgan Le Fay","Nox","Nu Wa","Poseidon","Princess Bari","Ra","Scylla","Sol","The Morrigan","Vulcan","Zeus"],
  "Cazador": ["Heimdallr","Anhur","Apollo","Artemis","Cernunnos","Chiron","Cupid","Danzaburou","Hachiman","Hou Yi","Ishtar","Izanami","Jing Wei","Medusa","Neith","Nut","Rama","Ullr","Xbalanque"],
 }
 CLASS_OF = {g: c for c, gs in CLASSES.items() for g in gs}

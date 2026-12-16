@@ -135,9 +135,9 @@ gen.pool=lambda r:[dict(x) for x in r['_pool']]
 def aspinfo(sl):
     en=items[sl]['name'].replace('Aspect of ','').strip(); es=ASPECTS_ES.get(en,(en,''))
     return dict(e=en,es=es[0],d=es[1],de=clean_en(items[sl]['desc'],300))
-STATS_PATCHES=('ob47','ob48','ob49')  # parches de las partidas usadas; cambiar al re-descargar
-STATS_LABEL='OB47 al OB49'
-GAME_PATCH='OB49'
+STATS_PATCHES=('ob48','ob49','ob50')  # parches de las partidas usadas; cambiar al re-descargar
+STATS_LABEL='OB48 al OB50'
+GAME_PATCH='OB50'
 G0={g['key']:g for g in json.load(open('gods.json'))}
 # Tier y % de la descarga anterior (para las flechas de «subió / bajó»).
 # Por defecto, el data.json que está publicado; PREV_DATA=<ruta> para comparar contra otra descarga.
