@@ -20,6 +20,48 @@
    "motivo": "La fuente todavía trae el costo del OB47; las notas del OB48 lo suben.",
    "parche_verificado": "OB48",
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48"
+  },
+  {
+   "dios": "maman-brigitte",
+   "nombre": "Party Trick",
+   "campos": {
+    "efectos": [
+     "stun",
+     "slow",
+     "area"
+    ]
+   },
+   "motivo": "La ficha no marca el aturdimiento: al estrellar la botella aturde a los enemigos cercanos (notas del OB50).",
+   "parche_verificado": "OB50",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_50"
+  },
+  {
+   "dios": "maman-brigitte",
+   "nombre": "Spirit Seize",
+   "campos": {
+    "efectos": [
+     "area",
+     "movilidad",
+     "inmunidad"
+    ]
+   },
+   "motivo": "Mientras posee a un dios no puede ser atacada (notas del OB50).",
+   "parche_verificado": "OB50",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_50",
+   "pendiente_verificar": true
+  },
+  {
+   "dios": "maman-brigitte",
+   "nombre": "Explosion of Souls",
+   "campos": {
+    "efectos": [
+     "desplaza",
+     "area"
+    ]
+   },
+   "motivo": "La ficha no marca el levantamiento: la explosión levanta a los enemigos (notas del OB50).",
+   "parche_verificado": "OB50",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_50"
   }
  ],
  "agregar": [
@@ -39,6 +81,154 @@
    "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_48",
    "pendiente_verificar": true,
    "nota": "La ficha de la fuente no trae esta habilidad todavía: el texto sale de las notas del parche, sin números."
+  },
+  {
+   "dios": "ymir",
+   "ranura": "1",
+   "nombre": "Ice Wall",
+   "efectos": [
+    "desplaza"
+   ],
+   "detalle": {
+    "desplaza": "Empuja"
+   },
+   "texto_en": "Create a Wall that Knocks Back enemies on creation. • Reactivate to destroy the Wall early",
+   "datos": [
+    [
+     "Lifetime",
+     "2.5/3/3.5/4/4.5s"
+    ],
+    [
+     "Range",
+     "11.2m"
+    ],
+    [
+     "Radius",
+     "3.25m"
+    ]
+   ],
+   "enfriamiento": "15/14.5/14/13.5/13s",
+   "costo": "50/55/60/65/70",
+   "parche_verificado": "OB50",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_50",
+   "pendiente_verificar": false,
+   "corregido_a_mano": "Smite2.live muestra en el OB50 las habilidades de su aspecto nuevo (la Fractura) en lugar de las normales; estas son las normales, que el OB50 no cambió."
+  },
+  {
+   "dios": "ymir",
+   "ranura": "2",
+   "nombre": "Glacial Strike",
+   "efectos": [
+    "slow"
+   ],
+   "texto_en": "Smash your club into the ground, creating a field of ice that deals 90 + 0 [70% Intelligence and 45% Strength] Magical Damage and Slows .",
+   "datos": [
+    [
+     "Damage",
+     "90/150/210/270/330"
+    ],
+    [
+     "Damage Scaling",
+     "70% Intelligence and 45% Strength"
+    ],
+    [
+     "Slow",
+     "25%"
+    ],
+    [
+     "Slow Duration",
+     "2s"
+    ],
+    [
+     "Range",
+     "6m"
+    ],
+    [
+     "Radius",
+     "3.6m"
+    ]
+   ],
+   "enfriamiento": "8/7.5/7/6.5/6s",
+   "costo": "45/50/55/60/65",
+   "parche_verificado": "OB50",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_50",
+   "pendiente_verificar": false,
+   "corregido_a_mano": "Smite2.live muestra en el OB50 las habilidades de su aspecto nuevo (la Fractura) en lugar de las normales; estas son las normales, que el OB50 no cambió."
+  },
+  {
+   "dios": "ymir",
+   "ranura": "3",
+   "nombre": "Frost Breath",
+   "efectos": [
+    "stun",
+    "area"
+   ],
+   "area_inferida": true,
+   "texto_en": "Unleash your freezing breath, Stunning enemies in front of you and dealing 65 + 0 [55% Intelligence] Magical Damage .",
+   "datos": [
+    [
+     "Damage",
+     "65/100/135/170/205"
+    ],
+    [
+     "Damage Scaling",
+     "55% Intelligence"
+    ],
+    [
+     "Stun Duration",
+     "1/1.1/1.2/1.3/1.4s"
+    ],
+    [
+     "Stun Duration Scaling",
+     "0.2s per 100 Item Protections, stacking up to 2 times."
+    ],
+    [
+     "Cone Angle",
+     "90 degrees"
+    ]
+   ],
+   "enfriamiento": "14s",
+   "costo": "40/50/60/70/80",
+   "parche_verificado": "OB50",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_50",
+   "pendiente_verificar": false,
+   "corregido_a_mano": "Smite2.live muestra en el OB50 las habilidades de su aspecto nuevo (la Fractura) en lugar de las normales; estas son las normales, que el OB50 no cambió."
+  },
+  {
+   "dios": "ymir",
+   "ranura": "4",
+   "nombre": "Shards Of Ice",
+   "efectos": [
+    "slow",
+    "area",
+    "inmunidad"
+   ],
+   "area_inferida": true,
+   "texto_en": "Freeze the air around you, Slowing enemies as you Channel. • After 3 seconds, erupt with a burst of 550 + 0 [160% Intelligence] Magical Damage to all enemies in range • You may cancel this ability early, dealing less damage • You are CC Immune while using this ability",
+   "datos": [
+    [
+     "Damage",
+     "550/750/950/1150/1350"
+    ],
+    [
+     "Damage Scaling",
+     "160% Intelligence + 45% Protections"
+    ],
+    [
+     "Slow",
+     "40%"
+    ],
+    [
+     "Radius",
+     "5.6m"
+    ]
+   ],
+   "enfriamiento": "70s",
+   "costo": "80/90/100/110/120",
+   "parche_verificado": "OB50",
+   "fuente": "https://wiki.smite2.com/w/SMITE_2_Open_Beta_50",
+   "pendiente_verificar": false,
+   "corregido_a_mano": "Smite2.live muestra en el OB50 las habilidades de su aspecto nuevo (la Fractura) en lugar de las normales; estas son las normales, que el OB50 no cambió."
   }
  ]
 }

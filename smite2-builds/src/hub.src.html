@@ -2072,7 +2072,9 @@ function rulBuildFor(g, goalId) {
 // 13 caracteres en base 36: dios 1 (2) + meta 1 (1) + dios 2 (2) + meta 2 (1) + nombre de dúo (2) + reto (1) + compañero (2) + verificación (2).
 // Los dioses van por su lugar en la lista alfabética; la verificación detecta si la lista cambió (por ejemplo, un dios nuevo).
 const B36 = (n, w) => n.toString(36).toUpperCase().padStart(w, "0");
-const rulSlugs = () => G.map(g => g.s).sort();
+// Dioses que salieron después de los primeros códigos: van al final para que los códigos viejos sigan sirviendo.
+const RUL_LATE = ["maman-brigitte"];
+const rulSlugs = () => G.map(g => g.s).filter(s => !RUL_LATE.includes(s)).sort().concat(RUL_LATE.filter(s => G.some(g => g.s === s)));
 const rulCheck = slugs => B36(slugs.join("|").split("").reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1296, 7), 2);
 function rulCode(res) {
   const SL = rulSlugs(), gi = s0 => s0 ? B36(SL.indexOf(s0), 2) : "ZZ", go = id => id === "joust" ? "Y" : id ? B36(GOALS.findIndex(x => x.id === id), 1) : "Z";
